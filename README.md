@@ -4,7 +4,7 @@ App Android para reservar salas, laboratorios y otros espacios de la sede. Está
 
 Ahora las reservas se piden por un formulario de Notion, se anotan en Teamup y el resto se coordina por WhatsApp. Con la app la idea es tener todo en un solo lugar.
 
-Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaciones Parciales 2 y 3).
+Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaciones Parciales 2, 3, 4 y 5).
 
 ## Integrantes (entrega 2 y 3 )
 
@@ -25,14 +25,14 @@ Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaci
 - **Tres perfiles:** docente, administrativo y administrador. El administrador ve arriba la franja "VISTA ADMINISTRADOR".
 - Barra inferior con Inicio, Mis reservas, Espacios, Notificaciones y Menú, con una rayita amarilla bajo la pestaña seleccionada.
 - **Inicio:** saludo con el nombre, la foto de perfil (o las iniciales si no tiene) y el rol del usuario, botón a notificaciones, la próxima reserva aprobada con su fecha y los espacios disponibles hoy.
-- **Espacios:** lista de salas con buscador. Cada sala abre su **calendario**, con los bloques del día disponibles, pendientes o reservados. Se puede cambiar de día y de mes.
+- **Espacios:** lista de salas con buscador y filtro por capacidad. Cada sala abre su **calendario**, con los bloques del día disponibles, pendientes o reservados. Se puede cambiar de día y de mes; los días pasados y los bloques de hoy que ya pasaron no se pueden pedir.
 - **Solicitar reserva:** al tocar un bloque libre del calendario, se abre con el espacio, la fecha y la hora ya puestos. Se elige la hora de término y el motivo. La reserva queda Pendiente y aparece en Mis reservas.
 - **Mis reservas:** separa Pendientes, Aprobadas e Historial. Se puede cancelar una reserva y antes pide confirmar. El día de la reserva aprobada aparece **Registrar ingreso** (queda En uso con la hora) y después **Registrar salida** (queda Finalizada).
 - **Notificaciones:** avisa cuando una reserva fue aprobada o rechazada, en la app y en el teléfono.
-- **Perfil (Menú):** foto de perfil con la **cámara** o desde la **galería**, se guarda y se ve también en el inicio. Cerrar sesión pide confirmación.
-- **Administrador:** su inicio son las solicitudes pendientes, con cuántas hay en lista de espera para el mismo bloque, y botones para aprobar o rechazar. Puede agregar un **nuevo espacio** con validaciones y foto, y **cargar el horario** eligiendo un archivo CSV.
+- **Perfil (Menú):** foto de perfil con la **cámara** o desde la **galería** (la foto se achica y se guarda comprimida para no llenar la base de datos), se guarda y se ve también en el inicio. Desde el Menú se activa el **modo oscuro**, que queda guardado. Cerrar sesión pide confirmación.
+- **Administrador:** su inicio son las solicitudes pendientes, con cuántas hay en lista de espera para el mismo bloque, y botones para aprobar o rechazar. **No deja aprobar dos reservas en el mismo espacio, día y bloque:** si ya hay una aprobada, la solicitud muestra un aviso y el botón Aprobar queda desactivado. Puede agregar un **nuevo espacio** con validaciones y foto, y **cargar el horario** eligiendo un archivo CSV.
 - Todo queda guardado en el teléfono con **SQLite (Room)**: reservas, espacios y usuarios. No se pierde al cerrar la app.
-- Tema claro y oscuro con los colores del manual de marca de la sede (amarillo Pantone 1235 C y negro).
+- Tema claro y oscuro con los colores del manual de marca de la sede (amarillo Pantone 1235 C y negro). El logo del login y los colores siguen el tema elegido en la app, no el del teléfono.
 
 ## Cómo está organizado
 
@@ -56,9 +56,9 @@ Usamos MVVM con repositorios:
 
 1. Clonar el repo:
    ```
-   git clone https://github.com/APP-MOVIL-007D/app-reserva-espacios.git
+   git clone https://github.com/1BAPPMOVILSOLO/app_reservas.git
    ```
-2. Abrirlo en Android Studio y esperar que sincronice Gradle.
+2. Abrir la carpeta `app_reservas` en Android Studio y esperar que sincronice Gradle (crea solo el `local.properties` con la ruta del SDK).
 3. Usar un emulador o teléfono con Android 7.0 (API 24) o más.
 4. Darle a Run.
 5. Entrar con uno de los usuarios de prueba. La contraseña de cada uno está en `model/Usuario.kt`:
@@ -73,4 +73,4 @@ La app viene con 11 usuarios, 15 espacios y 11 reservas de prueba. Las fechas de
 
 ## Documentos
 
-Requisitos, backlog, mockups y manual de marca: [documentos-caso](https://github.com/APP-MOVIL-007D/documentos-caso)
+Requisitos, backlog, mockups y manual de marca: [documentos-caso](https://github.com/1BAPPMOVILSOLO/documentos-caso)
