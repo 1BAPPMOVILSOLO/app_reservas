@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.os.Build
-import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -12,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,11 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.AddToPhotos
 import androidx.compose.material.icons.filled.AppRegistration
-import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -39,11 +34,9 @@ import androidx.compose.material.icons.filled.NightlightRound
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -266,10 +259,10 @@ fun MenuScreen(
                 BloqueBoton(
                     icon = Icons.Default.NightlightRound,
                     title = "Modo oscuro",
-                    onClick = { reservasViewModel.cambiarModoOscuro(!reservasViewModel.modoOscuro) },
+                    onClick = { reservasViewModel.cambiarModoOscuro(!reservasViewModel.isModoOscuro) },
                     trailing = {
                         Switch(
-                            checked = reservasViewModel.modoOscuro,
+                            checked = reservasViewModel.isModoOscuro,
                             onCheckedChange = { reservasViewModel.cambiarModoOscuro(it) }
                         )
                     }

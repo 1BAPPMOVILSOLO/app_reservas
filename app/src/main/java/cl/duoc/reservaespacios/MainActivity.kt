@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val reservasViewModel: ReservasViewModel = viewModel()
-            ReservaEspaciosTheme(darkTheme = reservasViewModel.modoOscuro) {
+            ReservaEspaciosTheme(darkTheme = reservasViewModel.isModoOscuro) {
                 MyApp(reservasViewModel)
             }
         }

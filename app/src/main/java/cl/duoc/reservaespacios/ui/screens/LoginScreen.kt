@@ -3,7 +3,6 @@ package cl.duoc.reservaespacios.ui.screens
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -57,6 +56,9 @@ fun LoginScreen(
     var mostrarRecuperar by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
+    val logoClaro = R.drawable.logo_sede_tema_claro
+    val logoOscuro = R.drawable.logo_sede_tema_oscuro
+
     Column(
         modifier
             .fillMaxSize()
@@ -67,10 +69,7 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
 
-        //hay q cambiar esto pq el logo lo agarra del modo oscuro del sistema, falta opción
-        //menu en la pantalla menú donde se pueda cambiar.
-        val logo =
-            (if (isSystemInDarkTheme()) R.drawable.logo_sede_tema_oscuro else R.drawable.logo_sede_tema_claro)
+        val logo = (if(reservasViewModel.isModoOscuro) logoOscuro else logoClaro)
 
         Image(
             painter = painterResource(logo),
@@ -109,6 +108,7 @@ fun LoginScreen(
             value = uiState.password,
             onValueChange = loginViewModel::onPasswordChange,
             errorTexto = uiState.errorPassword,
+            isModoOscuro = reservasViewModel.isModoOscuro,
             modifier = Modifier.fillMaxWidth()
         )
 

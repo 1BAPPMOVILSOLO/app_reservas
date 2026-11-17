@@ -26,16 +26,18 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import cl.duoc.reservaespacios.utils.MIN_PASSWORD
 
+//Esto  copiado de la profe
 @Composable
 fun CampoPassword(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    errorTexto: String? = null
+    errorTexto: String? = null,
+    isModoOscuro: Boolean = false
 ) {
     val esValida = value.length >= MIN_PASSWORD
     var visible by remember { mutableStateOf(false) }
-    val verde = if (isSystemInDarkTheme()) Color(0xFF66BB6A) else Color(0xFF2E7D32)
+    val verde = if (isModoOscuro) Color(0xFF66BB6A) else Color(0xFF2E7D32)
     val rojo = MaterialTheme.colorScheme.error
 
     val colorActual by animateColorAsState(
