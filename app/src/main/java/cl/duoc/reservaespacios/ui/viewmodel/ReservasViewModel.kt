@@ -160,6 +160,8 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
     }
 
     // Notificaciones del sistema sobre si fue aprobado o no una reserva
+
+    // no lo hice yo, se nota la IA, revisar q realmente hace
     private fun mostrarNotificacionSistema(titulo: String, mensaje: String) {
         val context = getApplication<Application>()
         val channelId = "reservas_channel_id"

@@ -145,8 +145,8 @@ fun MenuScreen(
     ) {
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
             Text(
-                "Menu",
-                style = MaterialTheme.typography.titleLarge,
+                "Menú",
+                style = styleTitleLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(16.dp)
             )
@@ -192,7 +192,7 @@ fun MenuScreen(
             style = styleTitleMedium
         )
         Text(
-            text = "$rol: $correo",
+            text = "$rol · $correo",
             color = gris
         )
 
@@ -219,13 +219,13 @@ fun MenuScreen(
 
                     BloqueBoton(
                         icon = Icons.Default.Unarchive,
-                        title = "Cargar Horario",
+                        title = "Cargar horario",
                         onClick = onIrACargarHorario
                     )
 
                     BloqueBoton(
                         icon = Icons.Default.BorderColor,
-                        title = "Nuevo Espacio",
+                        title = "Nuevo espacio",
                         onClick = onIrANuevoEspacio
                     )
                 }
@@ -269,7 +269,7 @@ fun MenuScreen(
                 )
                 BloqueBoton(
                     icon = Icons.AutoMirrored.Filled.ExitToApp,
-                    title = "Cerrar Sesión",
+                    title = "Cerrar sesión",
                     textColor = rojo,
                     iconColor = rojo,
                     onClick = { menuViewModel.pedirCerrarSesion()  }
@@ -310,7 +310,7 @@ fun ToastCerrarSesion(
 ) {
     AlertDialog(
         onDismissRequest = onCancelar,
-        title = { Text("Cerrar Sesión") },
+        title = { Text("Cerrar sesión") },
         text = { Text("¿Estás seguro que quieres cerrar sesión?") },
         confirmButton = {
             TextButton(onClick = onConfirmar) {
@@ -353,7 +353,7 @@ fun Encabezado(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelSmall,
-        color = Color.Gray,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .fillMaxWidth()
@@ -367,13 +367,13 @@ fun BloqueBoton(
     icon: ImageVector,
     title: String,
     textColor: Color = MaterialTheme.colorScheme.onSurface,
-    iconColor: Color = Color.DarkGray,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onClick: () -> Unit,
     trailing: @Composable () -> Unit = {
         Icon(
             imageVector = Icons.Default.KeyboardArrowRight,
             contentDescription = null,
-            tint = Color.LightGray
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 ) {
