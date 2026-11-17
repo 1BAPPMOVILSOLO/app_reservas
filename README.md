@@ -6,12 +6,16 @@ Ahora las reservas se piden por un formulario de Notion, se anotan en Teamup y e
 
 Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaciones Parciales 2 y 3).
 
-## Integrantes
+## Integrantes (entrega 2 y 3 )
 
 - Nicolás Olivares
 - Exequiel Guzmán
 - Víctor Godoy
 - Xavier Marín
+
+### Integrante (Última entrega)
+
+- Nicolás Olivares
 
 ## Qué hace la app
 

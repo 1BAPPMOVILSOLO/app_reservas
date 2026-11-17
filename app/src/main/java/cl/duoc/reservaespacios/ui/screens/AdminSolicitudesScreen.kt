@@ -128,6 +128,7 @@ private fun TarjetaSolicitud(
     val nombre = if (usuario != null) "${usuario.nombre} ${usuario.apellido}" else "Sin solicitante"
     val iniciales = if (usuario != null) (usuario.nombre.take(1) + usuario.apellido.take(1)).uppercase() else "?"
     val enEspera = reservasViewModel.listaDeEspera(reserva)
+    val tope = reservasViewModel.hayTope(reserva)
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -183,10 +184,21 @@ private fun TarjetaSolicitud(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+
+            if(tope){
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Ya hay una reserva aprobada en este bloque",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAprobar, modifier = Modifier.weight(1f)) {
+                Button(onClick = onAprobar,
+                    enabled = !tope,
+                    modifier = Modifier.weight(1f)) {
                     Text("APROBAR")
                 }
                 OutlinedButton(onClick = onRechazar, modifier = Modifier.weight(1f)) {

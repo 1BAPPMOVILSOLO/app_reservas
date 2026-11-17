@@ -191,11 +191,13 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
 
     fun cancelar(reserva: Reserva) = actualizar(reserva.copy(estado = "Cancelada"))
 
-    fun aprobar(reserva: Reserva) { actualizar(reserva.copy(estado = "Aprobada"))
-        mostrarNotificacionSistema(
-            "Reserva Aprobada",
-            "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido aprobada."
-        )
+    fun aprobar(reserva: Reserva) {
+
+        if(hayTope(reserva)) return
+
+        actualizar(reserva.copy(estado = "Aprobada"))
+        mostrarNotificacionSistema("Reserva Aprobada",
+            "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido aprobada.")
     }
 
     fun rechazar(reserva: Reserva) { actualizar(reserva.copy(estado = "Rechazada"))
@@ -237,6 +239,17 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
     fun listaDeEspera(reserva: Reserva): Int = reservas.count {
         it.id < reserva.id && it.estado == "Pendiente" &&
                 it.espacio == reserva.espacio && it.fecha == reserva.fecha && it.horario == reserva.horario
+    }
+
+    //problema q trate de solucionar con esto
+    // el admin podía aprobar dos reservas en la misma sala, mismo día, mismo bloque, mismo mismo
+    // la idea es q haya cero topes de horarios
+    //tengo q llevarla después al adminSOlicituedesScreen
+    fun hayTope(reserva: Reserva): Boolean = reservas.any{
+        it.id != reserva.id && it.espacio == reserva.espacio &&
+                it.fecha == reserva.fecha &&
+                it.horario == reserva.horario &&
+                it.estado in listOf("Aprobada", "En uso")
     }
 
     fun existeEspacio(nombre: String): Boolean =
