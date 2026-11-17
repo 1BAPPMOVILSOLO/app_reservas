@@ -1,9 +1,6 @@
 package cl.duoc.reservaespacios.ui.screens
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.ImageDecoder
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -26,10 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AppRegistration
 import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.NightlightRound
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Unarchive
@@ -61,14 +58,13 @@ import androidx.compose.ui.unit.dp
 import cl.duoc.reservaespacios.ui.theme.Rojo
 import cl.duoc.reservaespacios.ui.viewmodel.MenuViewModel
 import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
+import cl.duoc.reservaespacios.utils.leerFotoGaleria
 
 @Composable
 fun MenuScreen(
     menuViewModel: MenuViewModel,
     reservasViewModel: ReservasViewModel,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surface,
-    //lambda
     onCerrarSesion: () -> Unit,
     onIrASolicitudes: () -> Unit,
     onIrACargarHorario: () -> Unit,
@@ -87,7 +83,6 @@ fun MenuScreen(
 
     var rojo = Rojo
     var gris = Color(0xFF949891)
-
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -119,14 +114,7 @@ fun MenuScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let {
-            val bitmap = if (Build.VERSION.SDK_INT < 28) {
-                context.contentResolver.openInputStream(it)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)
-                }
-            } else {
-                val source = ImageDecoder.createSource(context.contentResolver, it)
-                ImageDecoder.decodeBitmap(source)
-            }
+            val bitmap = leerFotoGaleria(context, it, 300)
             actualizarYGuardarFoto(bitmap)
         }
     }
@@ -371,7 +359,7 @@ fun BloqueBoton(
     onClick: () -> Unit,
     trailing: @Composable () -> Unit = {
         Icon(
-            imageVector = Icons.Default.KeyboardArrowRight,
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -63,7 +63,7 @@ class MenuViewModel : ViewModel() {
     // Funciones para convertir de Bitmap a String y viceversa
     fun deImagenTexto(imagenBitMap: Bitmap): String {
         val outputStream = ByteArrayOutputStream()
-        imagenBitMap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+        imagenBitMap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
         val byteArray = outputStream.toByteArray()
         return Base64.encodeToString(byteArray, Base64.DEFAULT)
     }
