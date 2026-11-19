@@ -26,28 +26,7 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
         composable("principal") {
             PrincipalScreen(navController = navController, reservasViewModel = reservasViewModel)
         }
-        composable("solicitarReserva") {
-            SolicitarReservaScreen(
-                onVolver = { navController.popBackStack() },
-                onGuardarReserva = { espacio, fecha, horario, motivo ->
-                    reservasViewModel.agregarReserva(espacio, fecha, horario, motivo)
-                    reservasViewModel.pestanaActual = "Calendario"
-                    navController.popBackStack()
-                }
-            )
-        }
-        composable("solicitarReserva/{espacio}") { backStackEntry ->
-            val espacioSeleccionado = backStackEntry.arguments?.getString("espacio") ?: ""
-            SolicitarReservaScreen(
-                espacioParam = espacioSeleccionado,
-                onVolver = { navController.popBackStack() },
-                onGuardarReserva = { espacio, fecha, horario, motivo ->
-                    reservasViewModel.agregarReserva(espacio, fecha, horario, motivo)
-                    reservasViewModel.pestanaActual = "Calendario"
-                    navController.popBackStack()
-                }
-            )
-        }
+
         composable("solicitarReserva/{espacio}/{fecha}/{hora}") { backStackEntry ->
             val espacioSeleccionado = backStackEntry.arguments?.getString("espacio") ?: ""
             val fechaSeleccionada = backStackEntry.arguments?.getString("fecha") ?: ""
@@ -60,7 +39,7 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
                 onGuardarReserva = { espacio, fecha, horario, motivo ->
                     reservasViewModel.agregarReserva(espacio, fecha, horario, motivo)
                     reservasViewModel.pestanaActual = "Calendario"
-                    navController.popBackStack()
+                    navController.popBackStack("principal", inclusive = false)
                 }
             )
         }
