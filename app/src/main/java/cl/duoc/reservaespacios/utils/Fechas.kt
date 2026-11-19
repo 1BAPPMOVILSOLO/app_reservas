@@ -82,4 +82,11 @@ fun saludoSegunHora(): String{
     }
 }
 
+fun horariosSeCruzan(horario1: String, horario2 : String) : Boolean{
+    val (inicio1, fin1) = horario1.split("-").map { horaStringAMinutos(it)}
+    val (inicio2, fin2) = horario2.split("-").map { horaStringAMinutos(it)}
+
+    return inicio1 < fin2 && inicio2 < fin1
+}
+
 

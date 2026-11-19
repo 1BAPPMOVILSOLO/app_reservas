@@ -259,7 +259,7 @@ fun CalendarioEspacioScreenContent(
                 var colorTexto = MaterialTheme.colorScheme.onSurface
 
                 when (estadoBloque) {
-                    "Aprobada" -> {
+                    "Aprobada", "En uso"-> {
                         tituloBoton = "Reservado"
                         subtitulo = "No disponible"
                         colorFondo = MaterialTheme.colorScheme.onSurface

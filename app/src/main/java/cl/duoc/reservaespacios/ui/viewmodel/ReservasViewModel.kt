@@ -24,6 +24,7 @@ import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.model.Usuario
 import cl.duoc.reservaespacios.utils.fechaDesdeHoy
 import cl.duoc.reservaespacios.utils.horaActual
+import cl.duoc.reservaespacios.utils.horariosSeCruzan
 import cl.duoc.reservaespacios.utils.numeroFecha
 import cl.duoc.reservaespacios.utils.numeroHora
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -250,6 +251,7 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
     fun hayTope(reserva: Reserva): Boolean = reservas.any{
         it.id != reserva.id && it.espacio == reserva.espacio &&
                 it.fecha == reserva.fecha &&
+                horariosSeCruzan(it.horario, reserva.horario) &&
                 it.horario == reserva.horario &&
                 it.estado in listOf("Aprobada", "En uso")
     }

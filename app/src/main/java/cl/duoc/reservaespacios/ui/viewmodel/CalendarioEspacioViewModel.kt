@@ -130,7 +130,7 @@ class CalendarioEspacioViewModel : ViewModel() {
 
         // 1. Comprobar si existe una reserva registrada (Aprobada o Pendiente)
         val reservaEncontrada = reservas.find { r ->
-            if (r.espacio == espacioNombre && fechasCoinciden(r.fecha, fechaSeleccionada) && (r.estado == "Pendiente" || r.estado == "Aprobada")) {
+            if (r.espacio == espacioNombre && fechasCoinciden(r.fecha, fechaSeleccionada) && r.estado in listOf("Pendiente", "Aprobada", "En uso")) {
                 val partes = r.horario.split("-").map { it.trim() }
                 if (partes.size == 2) {
                     val resInicioMin = horaStringAMinutos(partes[0])
