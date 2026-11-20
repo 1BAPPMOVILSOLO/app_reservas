@@ -49,7 +49,7 @@ fun InicioScreen(
     modifier: Modifier = Modifier,
     onVerEspacio: (String) -> Unit = {}
 ) {
-    // para el recuerdo, me demore 3 horas en reescribir el inicioscreen
+
     val proxima = reservasViewModel.proximaReserva
     val carga by reservasViewModel.cargaUiState.collectAsStateWithLifecycle()
     val styleTitleLarge = MaterialTheme.typography.titleLarge

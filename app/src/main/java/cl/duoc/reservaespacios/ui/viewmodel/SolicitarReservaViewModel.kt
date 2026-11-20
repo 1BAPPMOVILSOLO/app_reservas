@@ -36,12 +36,9 @@ class SolicitarReservaViewModel : ViewModel() {
     fun cargarDatosIniciales(espacioParam: String, fechaParam: String, horaInicioParam: String) {
         if (!inicializado) {
             espacio = espacioParam
-            fecha = fechaParam.replace("-", "/").ifEmpty { "20/10" }
-            horaInicio = horaInicioParam.ifEmpty { "08:31" }
-
-            // Asigna el primer bloque de fin disponible como valor por defecto
+            fecha = fechaParam.replace("-", "/")
+            horaInicio = horaInicioParam
             horaFinSeleccionada = obtenerBloquesFinDisponibles().firstOrNull()?.horaFin ?: BLOQUES_HORARIOS_BASE.first().horaFin
-
             inicializado = true
         }
     }

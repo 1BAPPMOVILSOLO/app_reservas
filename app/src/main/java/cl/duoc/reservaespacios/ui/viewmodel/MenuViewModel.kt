@@ -12,42 +12,42 @@ import java.io.ByteArrayOutputStream
 class MenuViewModel : ViewModel() {
 
     // Variables que controlan si se ven los cuadros de diálogo o no
-    var mostrarToastCerrarSesion by mutableStateOf(false)
+    var mostrarDialogoCerrarSesion by mutableStateOf(false)
         private set
 
-    var mostrarToastFoto by mutableStateOf(false)
+    var mostrarDialogoFoto by mutableStateOf(false)
         private set
 
     // Funciones para Cerrar Sesión
     fun pedirCerrarSesion() {
-        mostrarToastCerrarSesion = true
+        mostrarDialogoCerrarSesion = true
     }
 
     fun cancelarCerrarSesion() {
-        mostrarToastCerrarSesion = false
+        mostrarDialogoCerrarSesion = false
     }
 
     fun confirmarCerrarSesion(onNavegarLogin: () -> Unit) {
-        mostrarToastCerrarSesion = false
+        mostrarDialogoCerrarSesion = false
         onNavegarLogin()
     }
 
     // Funciones para la Foto de Perfil
     fun pedirCambiarFoto() {
-        mostrarToastFoto = true
+        mostrarDialogoFoto = true
     }
 
     fun cancelarCambiarFoto() {
-        mostrarToastFoto = false
+        mostrarDialogoFoto = false
     }
 
     fun procesarSeleccionCamara(onAbrirCamara: () -> Unit) {
-        mostrarToastFoto = false
+        mostrarDialogoFoto = false
         onAbrirCamara()
     }
 
     fun procesarSeleccionGaleria(onAbrirGaleria: () -> Unit) {
-        mostrarToastFoto = false
+        mostrarDialogoFoto = false
         onAbrirGaleria()
     }
 

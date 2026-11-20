@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
@@ -60,7 +61,7 @@ fun SolicitarReservaScreen(
         // Encabezado
         Row (
             verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp)
         ) {
@@ -79,10 +80,10 @@ fun SolicitarReservaScreen(
             onValueChange = {},
             readOnly = true,
             label = { Text("Espacio") },
-            modifier = modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Fecha (Solo Lectura)
         OutlinedTextField(
@@ -90,10 +91,10 @@ fun SolicitarReservaScreen(
             onValueChange = {},
             readOnly = true,
             label = { Text("Fecha") },
-            modifier = modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Hora de Inicio (Solo Lectura)
         OutlinedTextField(
@@ -101,10 +102,10 @@ fun SolicitarReservaScreen(
             onValueChange = {},
             readOnly = true,
             label = { Text("Hora de Inicio") },
-            modifier = modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Hora de Fin
         SelectorHoraFin(
@@ -115,7 +116,7 @@ fun SolicitarReservaScreen(
             onSeleccionarHora = { viewModel.seleccionarHoraFin(it) }
         )
 
-        Spacer(modifier = modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // horario completo
         Text(
@@ -124,7 +125,7 @@ fun SolicitarReservaScreen(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Motivo
         OutlinedTextField(
@@ -134,10 +135,10 @@ fun SolicitarReservaScreen(
             isError = viewModel.errorMotivo != null,
             supportingText = { viewModel.errorMotivo?.let { Text(it) } },
             trailingIcon = {if (viewModel.errorMotivo != null) Icon(Icons.Filled.Error, contentDescription = "Error")},
-            modifier = modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Botón Reservar
         Button (
@@ -153,7 +154,7 @@ fun SolicitarReservaScreen(
                     viewModel.mensajeErrorMotivo("Por favor, ingrese un motivo para la reserva.")
                 }
             },
-            modifier = modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text("Reservar")
         }
@@ -184,8 +185,8 @@ fun SelectorHoraFin(
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownAbierto)
             },
-            modifier = modifier
-                .menuAnchor()
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
         )
         ExposedDropdownMenu(

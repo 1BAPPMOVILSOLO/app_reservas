@@ -2,7 +2,6 @@ package cl.duoc.reservaespacios.ui.componentes
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
@@ -35,7 +34,7 @@ fun CampoPassword(
     errorTexto: String? = null,
     isModoOscuro: Boolean = false
 ) {
-    val esValida = value.length >= MIN_PASSWORD
+    val esValida = value.length >= MIN_PASSWORD && value.any { it.isDigit()}
     var visible by remember { mutableStateOf(false) }
     val verde = if (isModoOscuro) Color(0xFF66BB6A) else Color(0xFF2E7D32)
     val rojo = MaterialTheme.colorScheme.error
@@ -74,8 +73,8 @@ fun CampoPassword(
         supportingText = {
             when {
                 errorTexto != null -> Text(errorTexto)
-                value.isNotEmpty() && !esValida -> Text("Faltan ${MIN_PASSWORD - value.length} caracteres")
-            }
+                value.isNotEmpty() && value.length < MIN_PASSWORD -> Text("Faltan ${MIN_PASSWORD - value.length} caracteres")
+                value.isNotEmpty() && !esValida -> Text("Falta al menos un número")}
         },
         colors = OutlinedTextFieldDefaults
             .colors(

@@ -52,7 +52,7 @@ fun EspacioScreen(
 ) {
     EspacioScreenContent(
         espacios = reservasViewModel.espacios,
-        onNavigateToSolicitarReserva = { espacioNombre ->
+        onVerCalendario = { espacioNombre ->
             navController.navigate("calendarioEspacio/$espacioNombre")
         },
         modifier = modifier
@@ -62,7 +62,7 @@ fun EspacioScreen(
 @Composable
 fun EspacioScreenContent(
     espacios: List<Espacio>,
-    onNavigateToSolicitarReserva: (String) -> Unit,
+    onVerCalendario: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var buscarEspacio by remember { mutableStateOf("") }
@@ -155,7 +155,7 @@ fun EspacioScreenContent(
                 }
 
                 Card(
-                    onClick = { onNavigateToSolicitarReserva(espacio.nombre) },
+                    onClick = { onVerCalendario(espacio.nombre) },
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     modifier = Modifier

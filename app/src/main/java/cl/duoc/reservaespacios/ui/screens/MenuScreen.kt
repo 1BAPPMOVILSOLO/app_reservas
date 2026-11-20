@@ -83,8 +83,8 @@ fun MenuScreen(
 
     val context = LocalContext.current
 
-    var rojo = Rojo
-    var gris = Color(0xFF949891)
+    val rojo = Rojo
+    val gris = Color(0xFF949891)
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -266,20 +266,18 @@ fun MenuScreen(
                 )
             }
         }
-
-
     }
 
-    // Toast
-    if (menuViewModel.mostrarToastCerrarSesion) {
-        ToastCerrarSesion(
+    // Diálogos
+    if (menuViewModel.mostrarDialogoCerrarSesion) {
+        DialogoCerrarSesion(
             onConfirmar = { menuViewModel.confirmarCerrarSesion(onCerrarSesion) },
             onCancelar = { menuViewModel.cancelarCerrarSesion() }
         )
     }
 
-    if (menuViewModel.mostrarToastFoto) {
-        ToastFoto(
+    if (menuViewModel.mostrarDialogoFoto) {
+        DialogoFoto(
             onCamaraClick = {
                 menuViewModel.procesarSeleccionCamara { camaraLauncher.launch(null) }
             },
@@ -294,7 +292,7 @@ fun MenuScreen(
 }
 
 @Composable
-fun ToastCerrarSesion(
+fun DialogoCerrarSesion(
     onConfirmar: () -> Unit,
     onCancelar: () -> Unit
 ) {
@@ -316,7 +314,7 @@ fun ToastCerrarSesion(
 }
 
 @Composable
-fun ToastFoto(
+fun DialogoFoto(
     onCamaraClick: () -> Unit,
     onGaleriaClick: () -> Unit,
     onCancelar: () -> Unit
