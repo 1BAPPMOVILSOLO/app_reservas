@@ -28,10 +28,10 @@ Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaci
 - **Espacios:** lista de salas con buscador y filtro por capacidad. Cada sala abre su **calendario**, con los bloques del día disponibles, pendientes o reservados. Se puede cambiar de día y de mes; los días pasados y los bloques de hoy que ya pasaron no se pueden pedir.
 - **Solicitar reserva:** al tocar un bloque libre del calendario, se abre con el espacio, la fecha y la hora ya puestos. Se elige la hora de término y el motivo. La reserva queda Pendiente y aparece en Mis reservas.
 - **Mis reservas:** separa Pendientes, Aprobadas e Historial. Se puede cancelar una reserva y antes pide confirmar. El día de la reserva aprobada aparece **Registrar ingreso** (queda En uso con la hora) y después **Registrar salida** (queda Finalizada).
-- **Notificaciones:** avisa cuando una reserva fue aprobada o rechazada, en la app y en el teléfono.
+- **Notificaciones:** avisa cuando una reserva fue aprobada o rechazada, en la app y en el teléfono. En Android 13 o más, la app pide el permiso de notificaciones al abrirse.
 - **Perfil (Menú):** foto de perfil con la **cámara** o desde la **galería** (la foto se achica y se guarda comprimida para no llenar la base de datos), se guarda y se ve también en el inicio. Desde el Menú se activa el **modo oscuro**, que queda guardado. Cerrar sesión pide confirmación.
-- **Administrador:** su inicio son las solicitudes pendientes, con cuántas hay en lista de espera para el mismo bloque, y botones para aprobar o rechazar. **No deja aprobar dos reservas en el mismo espacio, día y bloque:** si ya hay una aprobada, la solicitud muestra un aviso y el botón Aprobar queda desactivado. Puede agregar un **nuevo espacio** con validaciones y foto, y **cargar el horario** eligiendo un archivo CSV.
-- Todo queda guardado en el teléfono con **SQLite (Room)**: reservas, espacios y usuarios. No se pierde al cerrar la app.
+- **Administrador:** su inicio son las solicitudes pendientes, con cuántas hay en lista de espera para el mismo bloque, y botones para aprobar o rechazar. **No deja aprobar dos reservas que se crucen en el mismo espacio y día** (también si una ocupa varios bloques): si ya hay una aprobada o en uso, la solicitud muestra un aviso y el botón Aprobar queda desactivado. Puede agregar un **nuevo espacio** con validaciones y foto. La pantalla **Cargar horario** permite elegir un archivo, pero todavía no lo lee (falta procesar el CSV).
+- Todo queda guardado en el teléfono con **SQLite (Room)**: reservas, espacios y usuarios. No se pierde al cerrar la app. Mientras carga se ve una ruedita, y si falla, un mensaje con el botón Reintentar.
 - Tema claro y oscuro con los colores del manual de marca de la sede (amarillo Pantone 1235 C y negro). El logo del login y los colores siguen el tema elegido en la app, no el del teléfono.
 
 ## Cómo está organizado
@@ -41,13 +41,13 @@ Usamos MVVM con repositorios:
 - `model/`: `Reserva`, `Espacio` y `Usuario`, que son las tablas de Room, con sus datos de prueba.
 - `data/room/`: `AppDatabase` y los DAO de cada tabla.
 - `data/repository/`: un repository por tabla, entre el viewmodel y el DAO. `SesionRepository` guarda el usuario conectado con SharedPreferences.
-- `ui/viewmodel/ReservasViewModel.kt`: las reservas, los espacios y el usuario que inició sesión, con las funciones para agregar, cancelar, aprobar, rechazar y registrar ingreso y salida.
+- `ui/viewmodel/ReservasViewModel.kt`: las reservas, los espacios y el usuario que inició sesión, con las funciones para agregar, cancelar, aprobar (revisando topes), rechazar y registrar ingreso y salida, y el estado de carga (`CargaUiState` con StateFlow).
 - `ui/viewmodel/LoginViewModel.kt`: el estado del login con StateFlow y sus validaciones.
 - `ui/viewmodel/MenuViewModel.kt`: la foto de perfil y el aviso de cerrar sesión.
 - `ui/viewmodel/`: también los de calendario, solicitar reserva y cargar horario.
 - `ui/screens/`: las pantallas en Compose.
-- `ui/componentes/`: piezas reutilizables, `CampoPassword` (el campo de contraseña), `BarraAdmin` (la franja del administrador) y `CuadroFecha` (el cuadrito con el día y el mes).
-- `utils/Fechas.kt`: fechas a partir de hoy, bloques horarios y textos como "Hoy" o "Mañana".
+- `ui/componentes/`: piezas reutilizables, `CampoPassword` (el campo de contraseña), `BarraAdmin` (la franja del administrador), `CuadroFecha` (el cuadrito con el día y el mes) y `EstadoCarga` (cargando, error o contenido).
+- `utils/Fechas.kt`: fechas a partir de hoy, bloques horarios, textos como "Hoy" o "Mañana" y `horariosSeCruzan` para los topes.
 - `utils/Validaciones.kt`: validaciones del login, separadas de la pantalla.
 - `utils/Imagenes.kt`: lee las fotos de la galería.
 - `navigation/Navigation.kt`: las rutas de la app, algunas con argumentos (espacio, fecha y hora).
