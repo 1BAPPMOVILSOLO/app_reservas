@@ -1,6 +1,7 @@
 package cl.duoc.reservaespacios.data.remote.dto
 
 import cl.duoc.reservaespacios.model.Espacio
+import cl.duoc.reservaespacios.model.Feriado
 import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.model.Usuario
 
@@ -47,3 +48,14 @@ fun ReservaDto.toModel() = Reserva(id ?:0, espacio, fecha, horario, motivo, esta
 fun Reserva.toDto() = ReservaDto(
     if(id == 0) null else id, espacio, fecha, horario, motivo, estado, correoUsuario,horaIngreso
 )
+
+data class FeriadoDto(
+    val date: String,
+    val localName: String
+)
+
+// la api manda la fecha como 2026-09-18 y en la app se usa 18/09/2026
+fun FeriadoDto.toModel(): Feriado {
+    val partes = date.split("-")
+    return Feriado("${partes[2]}/${partes[1]}/${partes[0]}", localName)
+}

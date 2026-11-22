@@ -201,8 +201,13 @@ fun CalendarioEspacioScreenContent(
                 ) {
                     items(diasBase) { dia ->
                         val esSeleccionado = dia.fechaCompleta == fechaSeleccionada
+                        val esFeriado = calendarioViewModel.nombreFeriado(dia.fechaCompleta) != null
                         val colorTextoBase = if (dia.esPasado) Color.Gray else MaterialTheme.colorScheme.onSurfaceVariant
-                        val colorNumeroBase = if (dia.esPasado) Color.Gray else MaterialTheme.colorScheme.onSurface
+                        val colorNumeroBase = when {
+                            dia.esPasado -> Color.Gray
+                            esFeriado -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.onSurface
+                        }
 
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -244,6 +249,14 @@ fun CalendarioEspacioScreenContent(
                 text = "${diaActual.nombre} ${diaActual.numero} ($fechaVisual)",
                 style = MaterialTheme.typography.titleMedium
             )
+            val feriado = calendarioViewModel.nombreFeriado(diaActual.fechaCompleta)
+            if (feriado != null) {
+                Text(
+                    text = "Feriado: $feriado",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -271,6 +284,13 @@ fun CalendarioEspacioScreenContent(
                         subtitulo = "Esperando aprobación"
                         colorFondo = MaterialTheme.colorScheme.secondaryContainer
                         colorBorde = MaterialTheme.colorScheme.secondary
+                    }
+                    "Feriado" -> {
+                        tituloBoton = "Feriado"
+                        subtitulo = "No se puede reservar"
+                        colorFondo = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        colorBorde = Color.Transparent
+                        colorTexto = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     }
                     "Pasado" -> {
                         tituloBoton = "Expirado"

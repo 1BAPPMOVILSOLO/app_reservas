@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import cl.duoc.reservaespacios.data.repository.FeriadoRepository
 import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.utils.BloqueHorario
 import cl.duoc.reservaespacios.utils.fechaDesdeHoy
@@ -13,16 +15,46 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 data class DiaSemana(val nombre: String, val numero: Int, val fechaCompleta: String, val esPasado: Boolean = false)
 
-class CalendarioEspacioViewModel : ViewModel() {
+class CalendarioEspacioViewModel(
+    private val feriadoRepository: FeriadoRepository = FeriadoRepository()
+) : ViewModel() {
 
     var fechaSeleccionada by mutableStateOf(obtenerFechaActual())
         private set
 
     var mesActualOffset by mutableIntStateOf(0)
         private set
+
+    // fecha dd/MM/yyyy -> nombre del feriado
+    var feriados by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
+    init {
+        cargarFeriados()
+    }
+
+    // se piden este año y el siguiente pq el calendario avanza hasta 12 meses
+    fun cargarFeriados() {
+        val anio = Calendar.getInstance().get(Calendar.YEAR)
+        viewModelScope.launch {
+            try {
+                val lista = feriadoRepository.obtenerFeriados(anio) + feriadoRepository.obtenerFeriados(anio + 1)
+                feriados = lista.associate { it.fecha to it.nombre }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // si la api no responde el calendario sigue funcionando, solo sin feriados
+                feriados = emptyMap()
+            }
+        }
+    }
+
+    fun nombreFeriado(fecha: String): String? = feriados[fecha]
 
     fun cambiarFechaSeleccionada(nuevaFecha: String) {
         fechaSeleccionada = nuevaFecha
@@ -148,7 +180,12 @@ class CalendarioEspacioViewModel : ViewModel() {
             return reservaEncontrada.estado
         }
 
-        // 2. Si el bloque está libre, comprobar si es el día de hoy y la hora del bloque ya pasó
+        // 2. Si es feriado no se puede reservar
+        if (nombreFeriado(fechaSeleccionada) != null) {
+            return "Feriado"
+        }
+
+        // 3. Si el bloque está libre, comprobar si es el día de hoy y la hora del bloque ya pasó
         val todayStr = fechaDesdeHoy(0)
         if (fechasCoinciden(fechaSeleccionada, todayStr)) {
             val now = Calendar.getInstance()
