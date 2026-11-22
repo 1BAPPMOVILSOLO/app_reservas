@@ -163,6 +163,7 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
                 espacios.addAll(nuevosEspacios)
                 usuarios.clear()
                 usuarios.addAll(nuevosUsuarios)
+                avisarReservasRespondidas(nuevasReservas)
                 _cargaUiState.value = CargaUiState.Listo
             } catch (e: CancellationException) {
                 throw e
@@ -172,6 +173,26 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
                 _cargaUiState.value = CargaUiState.Error(e.aMensaje())
             }
         }
+    }
+
+    private fun avisarReservasRespondidas(lista: List<Reserva>) {
+        if (correoUsuario.isEmpty()) return
+
+        val respondidas = lista.filter {
+            it.correoUsuario.equals(correoUsuario, ignoreCase = true) && it.estado in listOf("Aprobada", "Rechazada")
+        }
+        val avisadas = sesionRepository.obtenerAvisadas(correoUsuario)
+
+        if (avisadas != null) {
+            respondidas.filter { it.id.toString() !in avisadas }.forEach { reserva ->
+                mostrarNotificacionSistema(
+                    "Reserva ${reserva.estado}",
+                    "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido ${reserva.estado.lowercase()}."
+                )
+            }
+        }
+
+        sesionRepository.guardarAvisadas(correoUsuario, (avisadas ?: emptySet()) + respondidas.map { it.id.toString() })
     }
 
     private fun actualizar(reservaCambiada: Reserva, alGuardar: () -> Unit = {}) {
@@ -228,18 +249,12 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
 
         actualizar(reserva.copy(estado = "Aprobada")) {
             mensaje = "Reserva aprobada"
-            mostrarNotificacionSistema("Reserva Aprobada",
-                "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido aprobada.")
         }
     }
 
     fun rechazar(reserva: Reserva) {
         actualizar(reserva.copy(estado = "Rechazada")) {
             mensaje = "Reserva rechazada"
-            mostrarNotificacionSistema(
-                "Reserva Rechazada",
-                "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido rechazada."
-            )
         }
     }
 

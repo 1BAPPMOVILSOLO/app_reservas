@@ -21,4 +21,11 @@ class SesionRepository (context: Context){
     fun guardarModoOscuro(esOscuro: Boolean) {
         prefs.edit { putBoolean("modo_oscuro", esOscuro) }
     }
+
+    fun obtenerAvisadas(correo: String): Set<String>? =
+        prefs.getStringSet("avisadas_$correo", null)?.toSet()
+
+    fun guardarAvisadas(correo: String, ids: Set<String>) {
+        prefs.edit { putStringSet("avisadas_$correo", ids) }
+    }
 }
