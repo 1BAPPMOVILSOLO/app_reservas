@@ -35,20 +35,29 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val PERMISO_RED_LOCAL = "android.permission.ACCESS_LOCAL_NETWORK"
+
 @Composable
 fun MyApp(reservasViewModel: ReservasViewModel) {
     val navController = rememberNavController()
 
     //hay q pedir permiso para las notis, después le agrego el de la cámara
     //no necesario un try/catch
-    val permisoNotificaciones =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val permisos =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { resultado ->
+            if (resultado[PERMISO_RED_LOCAL] == true) reservasViewModel.cargarDatos()
+        }
 
     //es como un UseEffect
     LaunchedEffect(Unit) {
+        val pedir = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+            pedir.add(Manifest.permission.POST_NOTIFICATIONS)
         }
+        if (Build.VERSION.SDK_INT >= 37) {
+            pedir.add(PERMISO_RED_LOCAL)
+        }
+        if (pedir.isNotEmpty()) permisos.launch(pedir.toTypedArray())
     }
     val context = LocalContext.current
     LaunchedEffect(reservasViewModel.mensaje) {
