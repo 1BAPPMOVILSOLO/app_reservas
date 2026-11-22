@@ -1,6 +1,5 @@
 package cl.duoc.reservaespacios.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,8 +36,6 @@ import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
 
 @Composable
 fun AdminSolicitudesScreen(reservasViewModel: ReservasViewModel, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-
     val pendientes = reservasViewModel.reservas.filter { it.estado == "Pendiente" }
     val revisadas = reservasViewModel.reservas.count { it.estado == "Aprobada" || it.estado == "Rechazada" }
 
@@ -87,14 +83,8 @@ fun AdminSolicitudesScreen(reservasViewModel: ReservasViewModel, modifier: Modif
                 TarjetaSolicitud(
                     reserva = reserva,
                     reservasViewModel = reservasViewModel,
-                    onAprobar = {
-                        reservasViewModel.aprobar(reserva)
-                        Toast.makeText(context, "Reserva aprobada", Toast.LENGTH_SHORT).show()
-                    },
-                    onRechazar = {
-                        reservasViewModel.rechazar(reserva)
-                        Toast.makeText(context, "Reserva rechazada", Toast.LENGTH_SHORT).show()
-                    },
+                    onAprobar = { reservasViewModel.aprobar(reserva) },
+                    onRechazar = { reservasViewModel.rechazar(reserva) },
                     modifier = Modifier.animateItem()
                 )
             }

@@ -22,11 +22,13 @@ import cl.duoc.reservaespacios.data.room.AppDatabase
 import cl.duoc.reservaespacios.model.Espacio
 import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.model.Usuario
+import cl.duoc.reservaespacios.utils.aMensaje
 import cl.duoc.reservaespacios.utils.fechaDesdeHoy
 import cl.duoc.reservaespacios.utils.horaActual
 import cl.duoc.reservaespacios.utils.horariosSeCruzan
 import cl.duoc.reservaespacios.utils.numeroFecha
 import cl.duoc.reservaespacios.utils.numeroHora
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,6 +59,13 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
     val usuarios = mutableStateListOf<Usuario>()
 
     val espacios = mutableStateListOf<Espacio>()
+
+    var mensaje by mutableStateOf<String?>(null)
+        private set
+
+    fun limpiarMensaje() {
+        mensaje = null
+    }
 
     var pestanaActual by mutableStateOf("Inicio")
 
@@ -107,6 +116,7 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
     fun iniciarSesion(correo: String) {
         correoUsuario = correo
         sesionRepository.guardarCorreo(correo)
+        cargarDatos()
     }
 
     fun cerrarSesion() {
@@ -124,7 +134,13 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
                 val usuarioActualizado = usuario.copy(foto = nuevaFoto)
                 usuarios[index] = usuarioActualizado
                 viewModelScope.launch {
-                    usuarioRepository.actualizarUsuario(usuarioActualizado)
+                    try {
+                        usuarioRepository.actualizarUsuario(usuarioActualizado)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        mensaje = "No se pudo guardar la foto: ${e.aMensaje()}"
+                    }
                 }
             }
         }
@@ -138,26 +154,39 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _cargaUiState.value = CargaUiState.Cargando
             try{
+                val nuevasReservas = reservaRepository.cargarReservas()
+                val nuevosEspacios = espacioRepository.cargarEspacios()
+                val nuevosUsuarios = usuarioRepository.cargarUsuarios()
                 reservas.clear()
-                reservas.addAll(reservaRepository.cargarReservas())
+                reservas.addAll(nuevasReservas)
                 espacios.clear()
-                espacios.addAll(espacioRepository.cargarEspacios())
+                espacios.addAll(nuevosEspacios)
                 usuarios.clear()
-                usuarios.addAll(usuarioRepository.cargarUsuarios())
+                usuarios.addAll(nuevosUsuarios)
                 _cargaUiState.value = CargaUiState.Listo
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: IOException){
                 _cargaUiState.value = CargaUiState.SinConexion
-            } catch (_: Exception){
-                _cargaUiState.value = CargaUiState.Error("No se pudieron cargar los datos")
+            } catch (e: Exception){
+                _cargaUiState.value = CargaUiState.Error(e.aMensaje())
             }
         }
     }
 
-    private fun actualizar(reservaCambiada: Reserva) {
-        val index = reservas.indexOfFirst { it.id == reservaCambiada.id }
-        if (index == -1) return
-        reservas[index] = reservaCambiada
-        viewModelScope.launch { reservaRepository.actualizar(reservaCambiada) }
+    private fun actualizar(reservaCambiada: Reserva, alGuardar: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val guardada = reservaRepository.actualizar(reservaCambiada)
+                val index = reservas.indexOfFirst { it.id == guardada.id }
+                if (index != -1) reservas[index] = guardada
+                alGuardar()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mensaje = e.aMensaje()
+            }
+        }
     }
 
     // Notificaciones del sistema sobre si fue aprobado o no una reserva
@@ -197,16 +226,21 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
 
         if(hayTope(reserva)) return
 
-        actualizar(reserva.copy(estado = "Aprobada"))
-        mostrarNotificacionSistema("Reserva Aprobada",
-            "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido aprobada.")
+        actualizar(reserva.copy(estado = "Aprobada")) {
+            mensaje = "Reserva aprobada"
+            mostrarNotificacionSistema("Reserva Aprobada",
+                "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido aprobada.")
+        }
     }
 
-    fun rechazar(reserva: Reserva) { actualizar(reserva.copy(estado = "Rechazada"))
-        mostrarNotificacionSistema(
-            "Reserva Rechazada",
-            "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido rechazada."
-        )
+    fun rechazar(reserva: Reserva) {
+        actualizar(reserva.copy(estado = "Rechazada")) {
+            mensaje = "Reserva rechazada"
+            mostrarNotificacionSistema(
+                "Reserva Rechazada",
+                "Tu reserva para ${reserva.espacio} el ${reserva.fecha} ha sido rechazada."
+            )
+        }
     }
 
     fun registrarIngreso(reserva: Reserva) = actualizar(reserva.copy(estado = "En uso",
@@ -221,18 +255,24 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
         horario: String,
         motivo: String
     ) {
-        val nuevoId = (reservas.maxOfOrNull { it.id } ?: 0) + 1
         val nueva = Reserva(
-            nuevoId,
-            espacio,
-            fecha,
-            horario,
-            motivo,
-            "Pendiente",
+            espacio = espacio,
+            fecha = fecha,
+            horario = horario,
+            motivo = motivo,
+            estado = "Pendiente",
             correoUsuario = correoUsuario
         )
-        reservas.add(nueva)
-        viewModelScope.launch { reservaRepository.agregar(nueva) }
+        viewModelScope.launch {
+            try {
+                reservas.add(reservaRepository.agregar(nueva))
+                mensaje = "Solicitud enviada"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mensaje = e.aMensaje()
+            }
+        }
     }
 
     fun usuarioPorCorreo(correo: String): Usuario? =
@@ -266,10 +306,16 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
         foto: Bitmap?
     ) {
         viewModelScope.launch {
-            val rutaFoto = if (foto != null) espacioRepository.guardarFoto(nombre.trim(), foto) else ""
-            val nuevo = Espacio(nombre.trim(), capacidad, equipamiento.trim(), ubicacion.trim(), estado, rutaFoto)
-            espacioRepository.agregar(nuevo)
-            espacios.add(nuevo)
+            try {
+                val rutaFoto = if (foto != null) espacioRepository.guardarFoto(nombre.trim(), foto) else ""
+                val nuevo = Espacio(nombre.trim(), capacidad, equipamiento.trim(), ubicacion.trim(), estado, rutaFoto)
+                espacios.add(espacioRepository.agregar(nuevo))
+                mensaje = "Espacio guardado"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mensaje = e.aMensaje()
+            }
         }
     }
 

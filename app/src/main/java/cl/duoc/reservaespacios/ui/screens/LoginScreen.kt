@@ -124,9 +124,10 @@ fun LoginScreen(
                     }
                 }
             },
+            enabled = !uiState.cargando,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("INGRESAR")
+            Text(if (uiState.cargando) "INGRESANDO..." else "INGRESAR")
         }
 
         Spacer(modifier = Modifier.height(16.dp))

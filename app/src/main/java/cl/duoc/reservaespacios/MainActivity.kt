@@ -3,6 +3,7 @@ package cl.duoc.reservaespacios
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -13,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.reservaespacios.navigation.AppNavigation
@@ -48,6 +50,14 @@ fun MyApp(reservasViewModel: ReservasViewModel) {
             permisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+    val context = LocalContext.current
+    LaunchedEffect(reservasViewModel.mensaje) {
+        reservasViewModel.mensaje?.let {
+            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            reservasViewModel.limpiarMensaje()
+        }
+    }
+
     Surface(modifier = Modifier.fillMaxSize()) {
         AppNavigation(navController, reservasViewModel)
 

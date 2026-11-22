@@ -1,7 +1,6 @@
 package cl.duoc.reservaespacios.ui.screens
 
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -237,7 +236,6 @@ fun AdminNuevoEspacioScreen(reservasViewModel: ReservasViewModel, onVolver: () -
                         reservasViewModel.agregarEspacio(
                             nombre, capacidad.toInt(), equipamiento, ubicacion, estado, foto
                         )
-                        Toast.makeText(context, "Espacio guardado", Toast.LENGTH_SHORT).show()
                         onVolver()
                     }
                 },

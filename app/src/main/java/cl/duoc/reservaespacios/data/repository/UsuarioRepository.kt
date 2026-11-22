@@ -23,8 +23,6 @@ class UsuarioRepository(
     suspend fun login(correo: String, password: String): Usuario =
         api.login(LoginRequest(correo, password)).toModel()
 
-    suspend fun buscarPorCorreo(correo: String): Usuario? = dao.buscarPorCorreo(correo)
-
     suspend fun actualizarUsuario(usuario: Usuario) {
         val actualizado = api.actualizarFoto(usuario.correo, FotoRequest(usuario.foto)).toModel()
         dao.actualizar(actualizado)
