@@ -127,11 +127,12 @@ fun SolicitarReservaScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Motivo
+        // en el código sigue siendo motivo, pero en pantalla dice Actividad
+        // para que sea igual al RF03
         OutlinedTextField(
             value = viewModel.motivo,
             onValueChange = { nuevoMotivo -> viewModel.cambiarMotivo(nuevoMotivo) },
-            label = { Text("Motivo") },
+            label = { Text("Actividad") },
             isError = viewModel.errorMotivo != null,
             supportingText = { viewModel.errorMotivo?.let { Text(it) } },
             trailingIcon = {if (viewModel.errorMotivo != null) Icon(Icons.Filled.Error, contentDescription = "Error")},
@@ -151,7 +152,7 @@ fun SolicitarReservaScreen(
                         viewModel.motivo
                     )
                 } else {
-                    viewModel.mensajeErrorMotivo("Por favor, ingrese un motivo para la reserva.")
+                    viewModel.mensajeErrorMotivo("Por favor, ingrese la actividad de la reserva.")
                 }
             },
             modifier = Modifier.fillMaxWidth()
