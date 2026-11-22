@@ -21,4 +21,7 @@ interface UsuarioDao{
     @Update
     suspend fun actualizar(usuario: Usuario)
 
+    @Query("DELETE FROM usuarios")
+    suspend fun borrarTodos()
+
 }

@@ -16,4 +16,7 @@ interface EspacioDao{
 
     @Insert
     suspend fun insertarTodos(espacios: List<Espacio>)
+
+    @Query("DELETE FROM espacios")
+    suspend fun borrarTodos()
 }

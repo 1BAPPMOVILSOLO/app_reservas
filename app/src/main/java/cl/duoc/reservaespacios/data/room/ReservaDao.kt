@@ -21,5 +21,8 @@ interface ReservaDao {
     @Update
     suspend fun actualizar(reserva: Reserva)
 
+    @Query("DELETE FROM reservas")
+    suspend fun borrarTodas()
+
 
 }
