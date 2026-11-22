@@ -268,7 +268,8 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
         espacio: String,
         fecha: String,
         horario: String,
-        motivo: String
+        motivo: String,
+        alGuardar: () -> Unit = {}
     ) {
         val nueva = Reserva(
             espacio = espacio,
@@ -282,6 +283,7 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
             try {
                 reservas.add(reservaRepository.agregar(nueva))
                 mensaje = "Solicitud enviada"
+                alGuardar()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -37,9 +37,10 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
                 horaInicioParam = horaSeleccionada,
                 onVolver = { navController.popBackStack() },
                 onGuardarReserva = { espacio, fecha, horario, motivo ->
-                    reservasViewModel.agregarReserva(espacio, fecha, horario, motivo)
-                    reservasViewModel.pestanaActual = "Calendario"
-                    navController.popBackStack("principal", inclusive = false)
+                    reservasViewModel.agregarReserva(espacio, fecha, horario, motivo) {
+                        reservasViewModel.pestanaActual = "Calendario"
+                        navController.popBackStack("principal", inclusive = false)
+                    }
                 }
             )
         }
