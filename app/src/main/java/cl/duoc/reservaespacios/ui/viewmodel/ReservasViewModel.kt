@@ -35,15 +35,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-class ReservasViewModel(application: Application) : AndroidViewModel(application) {
+class ReservasViewModel @JvmOverloads constructor(
+    application: Application,
+    private val reservaRepository: ReservaRepository = ReservaRepository(AppDatabase.getInstance(application).reservaDao()),
+    private val espacioRepository: EspacioRepository = EspacioRepository(AppDatabase.getInstance(application).espacioDao(), application.filesDir),
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao()),
+    private val sesionRepository: SesionRepository = SesionRepository(application)
+) : AndroidViewModel(application) {
 
     val reservas = mutableStateListOf<Reserva>()
-
-    private val db = AppDatabase.getInstance(application)
-    private val reservaRepository = ReservaRepository(db.reservaDao())
-    private val espacioRepository = EspacioRepository(db.espacioDao(), application.filesDir)
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    private val sesionRepository = SesionRepository(application)
 
     var correoUsuario by mutableStateOf(sesionRepository.obtenerCorreo())
         private set

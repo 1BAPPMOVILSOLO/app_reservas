@@ -1,0 +1,72 @@
+package cl.duoc.reservaespacios.ui.viewmodel
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+
+@DisplayName("PRUEBAS UNITARIAS DEL VIEWMODEL DE SOLICITAR RESERVA")
+class SolicitarReservaViewModelTest {
+
+    private lateinit var viewModel: SolicitarReservaViewModel
+
+    @BeforeEach
+    fun setUp() {
+        viewModel = SolicitarReservaViewModel()
+        viewModel.cargarDatosIniciales("Sala S81", "24-12-2099", "10:01")
+    }
+
+    @Test
+    @DisplayName("DATOS INICIALES: ARREGLA LA FECHA Y ELIGE EL PRIMER TÉRMINO POSIBLE")
+    fun datosIniciales() {
+        assertEquals("Sala S81", viewModel.espacio)
+        assertEquals("24/12/2099", viewModel.fecha)
+        assertEquals("10:01 - 11:20", viewModel.obtenerHorarioFinal())
+        assertTrue(viewModel.inicializado)
+    }
+
+    @Test
+    @DisplayName("DATOS INICIALES: SOLO SE CARGAN UNA VEZ (AL GIRAR LA PANTALLA NO SE PIERDE LO ESCRITO)")
+    fun datosIniciales_unaVez() {
+        viewModel.cambiarMotivo("Tutoría")
+
+        viewModel.cargarDatosIniciales("Anfiteatro", "01-01-2099", "08:31")
+
+        assertEquals("Sala S81", viewModel.espacio)
+        assertEquals("Tutoría", viewModel.motivo)
+    }
+
+    @Test
+    @DisplayName("BLOQUES DE TÉRMINO: SOLO LOS QUE TERMINAN DESPUÉS DEL INICIO")
+    fun bloquesFin() {
+        assertEquals(listOf("11:20", "12:50", "14:20", "15:50"), viewModel.obtenerBloquesFinDisponibles().map { it.horaFin })
+    }
+
+    @Test
+    @DisplayName("HORA DE TÉRMINO: AL ELEGIRLA SE CIERRA LA LISTA")
+    fun seleccionarHoraFin() {
+        viewModel.alternarDropdownFin(true)
+        assertTrue(viewModel.dropdownFinAbierto)
+
+        viewModel.seleccionarHoraFin("14:20")
+
+        assertFalse(viewModel.dropdownFinAbierto)
+        assertEquals("10:01 - 14:20", viewModel.obtenerHorarioFinal())
+    }
+
+    @Test
+    @DisplayName("MOTIVO: OBLIGATORIO, Y AL ESCRIBIR SE BORRA EL ERROR")
+    fun motivo() {
+        assertFalse(viewModel.formularioEsValido())
+
+        viewModel.mensajeErrorMotivo("El motivo es obligatorio")
+        assertEquals("El motivo es obligatorio", viewModel.errorMotivo)
+
+        viewModel.cambiarMotivo("Tutoría")
+        assertNull(viewModel.errorMotivo)
+        assertTrue(viewModel.formularioEsValido())
+    }
+}

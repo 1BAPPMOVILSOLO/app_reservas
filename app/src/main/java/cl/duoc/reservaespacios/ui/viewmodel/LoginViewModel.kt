@@ -24,9 +24,10 @@ data class LoginUiState(
     val cargando: Boolean = false
 )
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val usuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao())
+class LoginViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao())
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
