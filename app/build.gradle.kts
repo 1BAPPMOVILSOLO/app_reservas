@@ -21,6 +21,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             optimization {
                 enable = false
@@ -35,6 +38,8 @@ android {
         compose = true
     }
 }
+
+val agentePruebas = configurations.create("agentePruebas")
 
 dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
@@ -61,9 +66,15 @@ dependencies {
 
     //JUnit 5
     testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 
     //MOCK
     testImplementation(libs.mockk)
+    agentePruebas(libs.byte.buddy.agent)
+
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    testImplementation(libs.json)
 
     //Compose UI Test
     androidTestImplementation(libs.androidx.ui.test.junit4)
@@ -76,9 +87,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     ksp(libs.androidx.room.compiler)
+}
 
-    //PARA USAR JUNIT5
-    tasks.withType<Test>().configureEach {
-        useJUnitPlatform()
-    }
+//PARA USAR JUNIT5
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    val agente = files(agentePruebas)
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-javaagent:${agente.singleFile.absolutePath}") })
 }
