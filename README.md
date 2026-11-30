@@ -1,10 +1,10 @@
 # Reserva de espacios - Duoc UC Sede Viña del Mar
 
-App Android para reservar salas, laboratorios y otros espacios de la sede. Está pensada para docentes y administrativos: ven los espacios, revisan el calendario de cada uno, piden una reserva y siguen en qué estado está.
+**Caso:** gestión y reserva de salas, laboratorios y espacios de la Sede Viña del Mar.
 
-Ahora las reservas se piden por un formulario de Notion, se anotan en Teamup y el resto se coordina por WhatsApp. Con la app la idea es tener todo en un solo lugar.
+App Android para reservar salas, laboratorios y otros espacios de la sede. Está pensada para docentes y administrativos: ven los espacios, revisan el calendario de cada uno, piden una reserva y siguen en qué estado está. Un administrador aprueba o rechaza las solicitudes sin que se crucen dos reservas en el mismo espacio.
 
-Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaciones Parciales 2, 3, 4 y 5).
+Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaciones Parciales 2, 3, 4 y 5 y Examen Transversal).
 
 ## Integrantes (entrega 2 y 3 )
 
@@ -16,6 +16,214 @@ Proyecto de DSY1105 Desarrollo de Aplicaciones Móviles, sección 007D (Evaluaci
 ### Integrante (Última entrega)
 
 - Nicolás Olivares
+
+## El caso
+
+La **Unidad de reserva de espacios** de la Sede Viña del Mar (cliente: Francisco Olmos; coordinador: Jorge Espinoza) asigna las salas, laboratorios, estudios y el anfiteatro para clases, ayudantías, charlas y actividades de la sede.
+
+**Cómo se hace hoy** (acta de reunión del 2 de octubre de 2026):
+
+1. El docente o administrativo pide el espacio en un **formulario de Notion**.
+2. La unidad lo anota a mano en una **agenda compartida de Teamup**.
+3. Los detalles y los cambios se coordinan por **WhatsApp**.
+
+**Los problemas:**
+
+- No hay un lugar que muestre en tiempo real qué espacios están libres, así que hay que preguntar o recorrer la sede.
+- Todo se revisa a mano, y se pueden **asignar dos actividades al mismo espacio y a la misma hora**.
+- La información queda repartida entre Notion, Teamup y WhatsApp, y es difícil saber en qué estado está cada solicitud.
+
+**Lo que pidió el cliente:**
+
+- Un sistema que reduzca el trabajo manual y **valide que el espacio esté libre** al reservar.
+- Entrar solo con la **cuenta institucional Duoc UC** (docentes y administrativos).
+- Que solo el **administrador** pueda aprobar, rechazar o cambiar reservas.
+- Usar los colores y el logo del **manual de marca de la sede** (amarillo Pantone 1235 C y negro).
+
+## La solución
+
+Una app Android conectada a un **microservicio propio en Spring Boot** con base de datos MySQL, que reemplaza el formulario, la agenda y los mensajes:
+
+| Problema | Cómo lo resuelve la app |
+|---|---|
+| No se sabe qué está libre | Cada espacio tiene un **calendario por bloques** con los estados Disponible, Pendiente, Reservado, Expirado y Feriado |
+| Pedir un espacio por formulario | Se toca un bloque libre y se abre la **solicitud** con el espacio, la fecha y la hora ya puestos |
+| Dos actividades en el mismo espacio y hora | La app avisa del tope y **el backend rechaza** la aprobación que se cruza (409) |
+| No saber en qué va una solicitud | **Mis reservas** separa Pendientes, Aprobadas e Historial, y llega una **notificación** cuando el admin responde |
+| Revisar todo a mano | El administrador tiene sus **solicitudes pendientes** en el inicio, con lista de espera, y aprueba o rechaza con un botón |
+| Feriados | Los **feriados de Chile** llegan de una API externa y bloquean ese día en el calendario |
+| Control de uso | El día de la reserva aprobada, el docente registra su **ingreso** y su **salida** |
+
+### Capturas de pantalla
+
+**Docente**
+
+| Login | Inicio | Espacios |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/app/01-login.png" width="220"> | <img src="docs/capturas/app/02-inicio.png" width="220"> | <img src="docs/capturas/app/03-espacios.png" width="220"> |
+
+| Calendario del espacio | Feriado (API externa) | Solicitar reserva |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/app/04-calendario.png" width="220"> | <img src="docs/capturas/app/05-feriado.png" width="220"> | <img src="docs/capturas/app/06-solicitar.png" width="220"> |
+
+| Validación del formulario | Mis reservas: Pendientes | Mis reservas: Aprobadas |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/app/07-solicitar-validacion.png" width="220"> | <img src="docs/capturas/app/08-pendientes.png" width="220"> | <img src="docs/capturas/app/09-aprobadas.png" width="220"> |
+
+| Mis reservas: Historial | Notificaciones | Menú |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/app/10-historial.png" width="220"> | <img src="docs/capturas/app/11-notificaciones.png" width="220"> | <img src="docs/capturas/app/12-menu.png" width="220"> |
+
+**Administrador**
+
+| Solicitudes pendientes | Aviso de tope | Menú del administrador |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/app/13-admin-solicitudes.png" width="220"> | <img src="docs/capturas/app/14-admin-tope.png" width="220"> | <img src="docs/capturas/app/15-admin-menu.png" width="220"> |
+
+| Nuevo espacio | Cargar horario | Modo oscuro |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/app/16-nuevo-espacio.png" width="220"> | <img src="docs/capturas/app/17-cargar-horario.png" width="220"> | <img src="docs/capturas/app/18-modo-oscuro.png" width="220"> |
+
+## Diagramas
+
+### Arquitectura
+
+```mermaid
+flowchart LR
+    subgraph APP["App Android (Kotlin + Jetpack Compose)"]
+        UI["Pantallas"] --> VM["ViewModels"]
+        VM --> REPO["Repositories"]
+        REPO --> ROOM[("Room<br/>copia local")]
+    end
+    subgraph BACK["Microservicio Spring Boot (puerto 8081)"]
+        CTRL["Controllers<br/>/api/v1"] --> SRV["Services<br/>topes y validaciones"]
+        SRV --> JPA["Repositories JPA"]
+    end
+    REPO -- "Retrofit + Gson<br/>10.0.2.2:8081/api/v1" --> CTRL
+    REPO -- "Retrofit + Gson<br/>PublicHolidays/{año}/CL" --> NAGER["API externa<br/>Nager.Date"]
+    JPA --> DB[("MySQL<br/>db_reservas")]
+```
+
+- **App (MVVM):** las pantallas solo muestran y avisan; los ViewModels guardan el estado; los Repositories piden los datos al backend y guardan una copia en Room.
+- **Backend (por capas):** el controller recibe la petición, el service aplica las reglas (topes, fechas pasadas, espacios en mantención) y el repository guarda en MySQL con JPA.
+- **API externa:** los feriados de Chile se piden con un segundo cliente de Retrofit.
+
+### Modelo de datos
+
+```mermaid
+erDiagram
+    USUARIO ||--o{ RESERVA : "pide"
+    ESPACIO ||--o{ RESERVA : "se reserva en"
+    USUARIO {
+        string correo PK
+        string nombre
+        string apellido
+        string rol
+        string password
+        string foto
+    }
+    ESPACIO {
+        string nombre PK
+        int capacidad
+        string equipamiento
+        string ubicacion
+        string estado
+        string foto
+    }
+    RESERVA {
+        long id PK
+        string espacio
+        string fecha
+        string horario
+        string motivo
+        string estado
+        string correoUsuario
+        string horaIngreso
+    }
+```
+
+La reserva guarda el nombre del espacio y el correo del usuario. El backend revisa que existan antes de guardarla.
+
+### Solicitar y aprobar una reserva
+
+```mermaid
+sequenceDiagram
+    actor D as Docente
+    participant A as App
+    participant B as Backend
+    participant M as MySQL
+    actor AD as Administrador
+    D->>A: Toca un bloque libre y escribe la actividad
+    A->>B: POST /api/v1/reservas
+    B->>M: Guarda la reserva (Pendiente)
+    B-->>A: 201 con el id
+    A-->>D: "Solicitud enviada"
+    AD->>A: APROBAR
+    A->>B: PUT /api/v1/reservas/{id} (Aprobada)
+    B->>M: ¿Hay otra Aprobada o En uso que se cruce?
+    alt Sin tope
+        B-->>A: 200
+        A-->>AD: "Reserva aprobada"
+    else Con tope
+        B-->>A: 409 "ESE HORARIO YA ESTÁ OCUPADO EN …"
+        A-->>AD: Muestra el mensaje y no cambia nada
+    end
+    A-->>D: Al abrir la app: notificación "Reserva Aprobada"
+```
+
+### Estados de una reserva
+
+```mermaid
+stateDiagram-v2
+    state "En uso" as EnUso
+    [*] --> Pendiente: el docente la solicita
+    Pendiente --> Aprobada: el administrador la aprueba
+    Pendiente --> Rechazada: el administrador la rechaza
+    Pendiente --> Cancelada: el docente la cancela
+    Aprobada --> Cancelada: el docente la cancela
+    Aprobada --> EnUso: registrar ingreso (el mismo día)
+    EnUso --> Finalizada: registrar salida
+    Rechazada --> [*]
+    Cancelada --> [*]
+    Finalizada --> [*]
+```
+
+## Flujos de navegación
+
+### Docente y administrativo
+
+```mermaid
+flowchart TD
+    LOGIN["Login<br/>correo Duoc + contraseña"] -->|"usuario válido"| PRINCIPAL["Barra inferior"]
+    PRINCIPAL --> INICIO["Inicio<br/>próxima reserva y disponibles hoy"]
+    PRINCIPAL --> MIS["Mis reservas<br/>Pendientes · Aprobadas · Historial"]
+    PRINCIPAL --> ESP["Espacios<br/>buscador y filtro por capacidad"]
+    PRINCIPAL --> NOT["Notificaciones"]
+    PRINCIPAL --> MENU["Menú<br/>foto, modo oscuro"]
+    INICIO -->|"toca un espacio"| CAL["Calendario del espacio<br/>bloques y feriados"]
+    ESP -->|"toca un espacio"| CAL
+    CAL -->|"toca un bloque libre"| SOL["Solicitar reserva"]
+    SOL -->|"Solicitud enviada"| MIS
+    MIS -->|"Cancelar / Registrar ingreso / Registrar salida"| MIS
+    MENU -->|"Mis reservas / Notificaciones"| MIS
+    MENU -->|"Cerrar sesión"| LOGIN
+```
+
+### Administrador
+
+```mermaid
+flowchart TD
+    LOGIN["Login"] -->|"rol Administrador"| PRINCIPAL["Barra inferior<br/>con franja VISTA ADMINISTRADOR"]
+    PRINCIPAL --> SOLS["Inicio: Solicitudes pendientes"]
+    SOLS -->|"APROBAR (si no hay tope)"| SOLS
+    SOLS -->|"RECHAZAR"| SOLS
+    PRINCIPAL --> MENU["Menú"]
+    MENU --> SOLS
+    MENU --> NUEVO["Nuevo espacio<br/>con foto"]
+    MENU --> CARGA["Cargar horario"]
+    PRINCIPAL --> ESP["Espacios y calendario<br/>(igual que el docente)"]
+    MENU -->|"Cerrar sesión"| LOGIN
+```
 
 ## Cómo funciona
 
