@@ -394,6 +394,10 @@ El backend parte con 11 usuarios, 15 espacios y 11 reservas de prueba. Las fecha
 
 ## APK firmado
 
+**Descarga:** [`apk/reserva-espacios.apk`](apk/reserva-espacios.apk) (versión final, firmada).
+
+La app se conecta al microservicio en `http://10.0.2.2:8081/api/v1/`, que es la dirección del PC visto desde el **emulador de Android**. Para usarla hay que levantar el backend y MySQL como dice [Cómo ejecutarla](#cómo-ejecutarla) e instalar el APK en un emulador del mismo PC. En un teléfono de verdad, o con el backend en otro servidor, hay que cambiar `BASE_URL` en `RetrofitCliente.kt` y volver a generar el APK.
+
 El APK de release está firmado con una llave propia (`reservaespacios.jks`, alias `reservaespacios`, válida por 25 años) configurada en `signingConfigs` de `app/build.gradle.kts`. La llave y sus contraseñas no se suben al repo: Gradle las lee desde `local.properties`.
 
 Para generarlo:
