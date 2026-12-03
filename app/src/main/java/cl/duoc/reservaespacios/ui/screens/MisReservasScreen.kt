@@ -238,6 +238,12 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
                                             }
                                         }
 
+                                        if(reserva.estado == "Cancelada" || reserva.estado == "Rechazada"){
+                                            TextButton(onClick = {
+                                                reservasViewModel.eliminar(reserva)
+                                                reservaACancelar = null
+                                            }) { Text("Eliminar")}
+                                        }
                                     }
                                 }
                             }

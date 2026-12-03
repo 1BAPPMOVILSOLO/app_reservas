@@ -6,6 +6,7 @@ import cl.duoc.reservaespacios.data.remote.dto.toDto
 import cl.duoc.reservaespacios.data.remote.dto.toModel
 import cl.duoc.reservaespacios.data.room.ReservaDao
 import cl.duoc.reservaespacios.model.Reserva
+import retrofit2.HttpException
 
 class ReservaRepository(
     private val dao: ReservaDao,
@@ -29,6 +30,12 @@ class ReservaRepository(
         val actualizada = api.actualizarReserva(reserva.id, reserva.toDto()).toModel()
         dao.actualizar(actualizada)
         return actualizada
+    }
+
+    suspend fun eliminar(reserva: Reserva){
+        val respuesta = api.eliminarReserva(reserva.id)
+        if(!respuesta.isSuccessful) throw HttpException(respuesta)
+        dao.borrarReserva(reserva)
     }
 
 }

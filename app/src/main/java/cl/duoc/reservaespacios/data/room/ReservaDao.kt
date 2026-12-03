@@ -1,6 +1,7 @@
 package cl.duoc.reservaespacios.data.room
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -24,5 +25,7 @@ interface ReservaDao {
     @Query("DELETE FROM reservas")
     suspend fun borrarTodas()
 
+    @Delete
+    suspend fun borrarReserva(reserva: Reserva)
 
 }

@@ -113,6 +113,8 @@ class ReservasViewModel @JvmOverloads constructor(
 
     val esAdmin: Boolean get() = rolUsuario == "Administrador"
 
+
+
     fun iniciarSesion(correo: String) {
         correoUsuario = correo
         sesionRepository.guardarCorreo(correo)
@@ -209,6 +211,21 @@ class ReservasViewModel @JvmOverloads constructor(
             }
         }
     }
+
+    fun eliminar(reserva : Reserva){
+        viewModelScope.launch {
+            try{
+                reservaRepository.eliminar(reserva)
+                reservas.remove(reserva)
+                mensaje = "Reserva eliminada"
+            } catch (e: CancellationException){
+                throw e
+            } catch ( e: Exception){
+                mensaje = e.aMensaje()
+            }
+        }
+    }
+
 
     // Notificaciones del sistema sobre si fue aprobado o no una reserva
 
