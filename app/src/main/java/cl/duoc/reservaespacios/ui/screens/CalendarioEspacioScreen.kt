@@ -77,6 +77,8 @@ fun CalendarioEspacioScreenContent(
             if (!diaSeleccionado.esPasado) {
                 lazyListState.animateScrollToItem(index = indiceSeleccionado, scrollOffset = -150)
             }
+        }else{
+            lazyListState.scrollToItem(0)
         }
     }
 
