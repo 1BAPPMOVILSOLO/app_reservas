@@ -358,7 +358,7 @@ La diferencia con el microservicio: el microservicio es nuestro (tiene nuestra b
 
 ## Pruebas unitarias
 
-107 pruebas con **JUnit 5** y **MockK**, en `app/src/test/java`. Prueban los ViewModels, los Repositories, los DTO y las funciones de `utils` con repositorios y APIs falsos, sin backend ni teléfono.
+121 pruebas con **JUnit 5** y **MockK**, en `app/src/test/java`. Prueban los ViewModels, los Repositories, los DTO y las funciones de `utils` con repositorios y APIs falsos, sin backend ni teléfono.
 
 Cobertura (JaCoCo):
 
