@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AppRegistration
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.NightlightRound
@@ -71,6 +72,7 @@ fun MenuScreen(
     onIrASolicitudes: () -> Unit,
     onIrACargarHorario: () -> Unit,
     onIrANuevoEspacio: () -> Unit,
+    onIrAReportes: () -> Unit,
     onIrAMisReservas: () -> Unit,
     onIrANotificaciones: () -> Unit
 ) {
@@ -217,6 +219,12 @@ fun MenuScreen(
                         icon = Icons.Default.BorderColor,
                         title = "Nuevo espacio",
                         onClick = onIrANuevoEspacio
+                    )
+
+                    BloqueBoton(
+                        icon = Icons.Default.Assessment,
+                        title = "Reportes",
+                        onClick = onIrAReportes
                     )
                 }
 

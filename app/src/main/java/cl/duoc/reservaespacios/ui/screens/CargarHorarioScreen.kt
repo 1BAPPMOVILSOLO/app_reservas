@@ -26,26 +26,37 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.reservaespacios.ui.componentes.BarraAdmin
 import cl.duoc.reservaespacios.ui.viewmodel.ArchivoCargado
 import cl.duoc.reservaespacios.ui.viewmodel.CargarHorarioViewModel
+import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
+import cl.duoc.reservaespacios.utils.leerArchivo
+import cl.duoc.reservaespacios.utils.nombreArchivo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun CargarHorarioScreen(
+    reservasViewModel: ReservasViewModel,
     viewModel: CargarHorarioViewModel = viewModel (),
     modifier: Modifier = Modifier,
     onVolver: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val seleccionadorArchivos = rememberLauncherForActivityResult (
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let {
-            val nombreExtraido = it.lastPathSegment ?: "documento_desconocido"
+            val nombreExtraido = nombreArchivo(context, it)
             viewModel.archivoSeleccionadoDesdeDispositivo(it, nombreExtraido)
         }
     }
@@ -103,7 +114,7 @@ fun CargarHorarioScreen(
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        text = "Archivo CSV o Excel · máximo 10 MB",
+                        text = "Archivo CSV · máximo 10 MB",
                         style = MaterialTheme.typography.bodySmall
                     )
 
@@ -121,13 +132,24 @@ fun CargarHorarioScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            Text(
+                "Columnas: espacio; día; inicio; término; asignatura; desde; hasta. Cada carga reemplaza el horario anterior.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             Text("Última carga")
 
             Spacer(modifier = Modifier.height(12.dp))
 
             // dibuja si hay un archivo cargado
-            viewModel.ultimaCarga?.let { archivo ->
-                TarjetaArchivoCargado(archivo = archivo)
+            val ultimaCarga = viewModel.ultimaCarga
+            if (ultimaCarga != null) {
+                TarjetaArchivoCargado(archivo = ultimaCarga)
+            } else {
+                Text("Todavía no has subido un archivo", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -138,7 +160,17 @@ fun CargarHorarioScreen(
             title = { Text("Confirmar paquete de datos") },
             text = { Text("Estás a punto de procesar el archivo: \n\n${viewModel.nombreArchivoPendiente}\n\n ¿Deseas continuar y actualizar los horarios en la base de datos?") },
             confirmButton = {
-                TextButton (onClick = { viewModel.confirmarCarga() }) {
+                TextButton (onClick = {
+                    val uri = viewModel.uriArchivoPendiente
+                    scope.launch {
+                        val contenido = withContext(Dispatchers.IO) { uri?.let { leerArchivo(context, it) } }
+                        viewModel.confirmarCarga(contenido)?.let { clases ->
+                            reservasViewModel.cargarHorario(clases) { cargado, detalle ->
+                                viewModel.terminarCarga(cargado, detalle)
+                            }
+                        }
+                    }
+                }) {
                     Text("Sí, cargar archivo")
                 }
             },
@@ -197,6 +229,15 @@ fun TarjetaArchivoCargado(
                                 text = archivo.fecha,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        if (archivo.detalle.isNotEmpty()) {
+                            Text(
+                                text = archivo.detalle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (archivo.estado == "Error") MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

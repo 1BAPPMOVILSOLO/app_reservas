@@ -136,6 +136,7 @@ fun PrincipalScreen(reservasViewModel: ReservasViewModel, navController: NavCont
                     },
                     onIrASolicitudes = { reservasViewModel.pestanaActual = "Inicio" },
                     onIrACargarHorario = { navController.navigate("cargarHorario") },
+                    onIrAReportes = { navController.navigate("reportes") },
                     onIrANuevoEspacio = { navController.navigate("nuevoEspacio") },
                     onIrAMisReservas = { reservasViewModel.pestanaActual = "Calendario" },
                     onIrANotificaciones = { reservasViewModel.pestanaActual = "Notificaciones" }

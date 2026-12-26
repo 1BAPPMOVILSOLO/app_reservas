@@ -14,7 +14,11 @@ data class Reserva(
     val motivo: String,
     val estado: String,
     val correoUsuario: String = "",
-    val horaIngreso : String = ""
+    val horaIngreso : String = "",
+    val asistentes: Int = 0,
+    val invitados: String = "",
+    val horaSalida: String = "",
+    val historial: String = ""
 )
 
 private const val NANCY = "nan.bernal@profesor.duoc.cl"

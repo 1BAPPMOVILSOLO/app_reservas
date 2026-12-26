@@ -151,6 +151,7 @@ class CalendarioEspacioViewModel(
 
     private fun fechasCoinciden(f1: String, f2: String): Boolean {
         if (f1 == f2) return true
+        if (f1.count { it == '/' } == 2 && f2.count { it == '/' } == 2) return false
         val f1Limpia = if (f1.count { it == '/' } == 2) f1.substringBeforeLast("/") else f1
         val f2Limpia = if (f2.count { it == '/' } == 2) f2.substringBeforeLast("/") else f2
         return f1Limpia == f2Limpia
@@ -161,8 +162,8 @@ class CalendarioEspacioViewModel(
         val bloqueFinMin = horaStringAMinutos(bloque.horaFin)
 
         // 1. Comprobar si existe una reserva registrada (Aprobada o Pendiente)
-        val reservaEncontrada = reservas.find { r ->
-            if (r.espacio == espacioNombre && fechasCoinciden(r.fecha, fechaSeleccionada) && r.estado in listOf("Pendiente", "Aprobada", "En uso")) {
+        val delBloque = reservas.filter { r ->
+            if (r.espacio == espacioNombre && fechasCoinciden(r.fecha, fechaSeleccionada) && r.estado in listOf("Pendiente", "Aprobada", "En uso", "Clase")) {
                 val partes = r.horario.split("-").map { it.trim() }
                 if (partes.size == 2) {
                     val resInicioMin = horaStringAMinutos(partes[0])
@@ -175,6 +176,8 @@ class CalendarioEspacioViewModel(
                 false
             }
         }
+
+        val reservaEncontrada = delBloque.find { it.estado != "Pendiente" } ?: delBloque.firstOrNull()
 
         if (reservaEncontrada != null) {
             return reservaEncontrada.estado

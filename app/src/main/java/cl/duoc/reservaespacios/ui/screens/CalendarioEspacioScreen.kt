@@ -281,6 +281,13 @@ fun CalendarioEspacioScreenContent(
                         colorBorde = Color.Transparent
                         colorTexto = MaterialTheme.colorScheme.surface
                     }
+                    "Clase" -> {
+                        tituloBoton = "Clase"
+                        subtitulo = "Bloqueado por horario académico"
+                        colorFondo = MaterialTheme.colorScheme.surfaceVariant
+                        colorBorde = Color.Transparent
+                        colorTexto = MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                     "Pendiente" -> {
                         tituloBoton = "Pendiente"
                         subtitulo = "Esperando aprobación"

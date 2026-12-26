@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Error
@@ -20,12 +23,16 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.reservaespacios.ui.viewmodel.SolicitarReservaViewModel
@@ -40,14 +47,15 @@ fun SolicitarReservaScreen(
     espacioParam: String = "",
     fechaParam: String = "",
     horaInicioParam: String = "",
+    capacidadParam: Int = 0,
     // Lambda
     onVolver: () -> Unit,
-    onGuardarReserva: (espacio: String, fecha: String, horarioCompleto: String, motivo: String) -> Unit
+    onGuardarReserva: (espacio: String, fecha: String, horarioCompleto: String, motivo: String, asistentes: Int, invitados: String) -> Unit
 ) {
 
     // Inicializamos el ViewModel con los parámetros que recibe la pantalla cuando se abre
     LaunchedEffect (Unit) {
-        viewModel.cargarDatosIniciales(espacioParam, fechaParam, horaInicioParam)
+        viewModel.cargarDatosIniciales(espacioParam, fechaParam, horaInicioParam, capacidadParam)
     }
 
     // Estructura del SolicitarReserva
@@ -55,6 +63,7 @@ fun SolicitarReservaScreen(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -139,28 +148,98 @@ fun SolicitarReservaScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Asistentes
+        OutlinedTextField(
+            value = viewModel.asistentes,
+            onValueChange = { viewModel.cambiarAsistentes(it) },
+            label = { Text("Cantidad de asistentes") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = viewModel.errorAsistentes != null,
+            supportingText = {
+                val ayuda = if (viewModel.capacidad > 0) "Máximo ${viewModel.capacidad} personas" else ""
+                Text(viewModel.errorAsistentes ?: ayuda)
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Invitados
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Invitados externos", modifier = Modifier.weight(1f))
+            Switch(
+                checked = viewModel.conInvitados,
+                onCheckedChange = { viewModel.cambiarConInvitados(it) }
+            )
+        }
+
+        if (viewModel.conInvitados) {
+            SeccionInvitados(viewModel)
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         // Botón Reservar
         Button (
             onClick = {
-                if (viewModel.formularioEsValido()) {
+                if (viewModel.validarFormulario()) {
                     onGuardarReserva(
                         viewModel.espacio,
                         viewModel.fecha,
                         viewModel.obtenerHorarioFinal(),
-                        viewModel.motivo
+                        viewModel.motivo,
+                        viewModel.asistentes.toInt(),
+                        viewModel.obtenerInvitados()
                     )
-                } else {
-                    viewModel.mensajeErrorMotivo("Por favor, ingrese la actividad de la reserva.")
                 }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Reservar")
+            Text("SOLICITAR")
         }
     }
 
+}
+
+@Composable
+private fun SeccionInvitados(viewModel: SolicitarReservaViewModel) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        viewModel.invitados.forEach { invitado ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${invitado.nombre} · ${invitado.correo}",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { viewModel.quitarInvitado(invitado) }) { Text("Quitar") }
+            }
+        }
+        OutlinedTextField(
+            value = viewModel.nombreInvitado,
+            onValueChange = { viewModel.cambiarNombreInvitado(it) },
+            label = { Text("Nombre del invitado") },
+            singleLine = true,
+            isError = viewModel.errorInvitado != null,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = viewModel.correoInvitado,
+            onValueChange = { viewModel.cambiarCorreoInvitado(it) },
+            label = { Text("Correo del invitado") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            isError = viewModel.errorInvitado != null,
+            supportingText = { viewModel.errorInvitado?.let { Text(it) } },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedButton(onClick = { viewModel.agregarInvitado() }, modifier = Modifier.fillMaxWidth()) {
+            Text("AGREGAR INVITADO")
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

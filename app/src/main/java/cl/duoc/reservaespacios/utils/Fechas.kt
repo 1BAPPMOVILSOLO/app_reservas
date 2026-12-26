@@ -1,6 +1,9 @@
 package cl.duoc.reservaespacios.utils
 
+import java.text.ParseException
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 // "dd/MM/yyyy" (0 = hoy, 1 = Mañana, -2 = anteayer)
 fun fechaDesdeHoy(dias: Int): String {
@@ -80,6 +83,22 @@ fun saludoSegunHora(): String{
         in 12..19 -> "Buenas tardes"
         else -> "Buenas noches"
     }
+}
+
+fun milisDe(fecha: String, hora: String): Long? = try {
+    SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).apply { isLenient = false }.parse("$fecha $hora")?.time
+} catch (_: ParseException) {
+    null
+}
+
+fun horaValida(hora: String): Boolean = Regex("([01]\\d|2[0-3]):[0-5]\\d").matches(hora)
+
+fun fechaValida(fecha: String): Boolean =
+    Regex("\\d{2}/\\d{2}/\\d{4}").matches(fecha) && milisDe(fecha, "12:00") != null
+
+fun puedeRegistrarIngreso(fecha: String, horario: String, ahora: Long = System.currentTimeMillis()): Boolean {
+    val inicio = milisDe(fecha, horario.take(5)) ?: return false
+    return ahora >= inicio && ahora < inicio + 11 * 60_000L
 }
 
 fun horariosSeCruzan(horario1: String, horario2 : String) : Boolean{

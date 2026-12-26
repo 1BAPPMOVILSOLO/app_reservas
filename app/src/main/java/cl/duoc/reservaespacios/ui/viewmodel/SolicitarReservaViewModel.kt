@@ -1,11 +1,15 @@
 package cl.duoc.reservaespacios.ui.viewmodel
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import cl.duoc.reservaespacios.utils.BLOQUES_HORARIOS_BASE
 import cl.duoc.reservaespacios.utils.BloqueHorario
+
+data class Invitado(val nombre: String, val correo: String)
 
 class SolicitarReservaViewModel : ViewModel() {
 
@@ -33,11 +37,85 @@ class SolicitarReservaViewModel : ViewModel() {
     var errorMotivo by mutableStateOf<String?>(null)
         private set
 
-    fun cargarDatosIniciales(espacioParam: String, fechaParam: String, horaInicioParam: String) {
+    var capacidad by mutableIntStateOf(0)
+        private set
+    var asistentes by mutableStateOf("")
+        private set
+    var errorAsistentes by mutableStateOf<String?>(null)
+        private set
+    var conInvitados by mutableStateOf(false)
+        private set
+    var nombreInvitado by mutableStateOf("")
+        private set
+    var correoInvitado by mutableStateOf("")
+        private set
+    var errorInvitado by mutableStateOf<String?>(null)
+        private set
+    val invitados = mutableStateListOf<Invitado>()
+
+    fun cambiarAsistentes(texto: String) {
+        asistentes = texto.filter { it.isDigit() }.take(3)
+        errorAsistentes = null
+    }
+
+    fun cambiarConInvitados(activo: Boolean) {
+        conInvitados = activo
+        errorInvitado = null
+    }
+
+    fun cambiarNombreInvitado(nombre: String) {
+        nombreInvitado = nombre.take(60)
+        errorInvitado = null
+    }
+
+    fun cambiarCorreoInvitado(correo: String) {
+        correoInvitado = correo.take(80)
+        errorInvitado = null
+    }
+
+    fun agregarInvitado() {
+        val nombre = nombreInvitado.trim()
+        val correo = correoInvitado.trim()
+        val nuevo = Invitado(nombre, correo)
+        errorInvitado = when {
+            nombre.isEmpty() -> "Ingrese el nombre del invitado."
+            !Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+").matches(correo) -> "Ingrese un correo válido."
+            textoInvitados(invitados + nuevo).length > 1000 -> "No se pueden agregar más invitados."
+            else -> null
+        }
+        if (errorInvitado == null) {
+            invitados.add(nuevo)
+            nombreInvitado = ""
+            correoInvitado = ""
+        }
+    }
+
+    fun quitarInvitado(invitado: Invitado) {
+        invitados.remove(invitado)
+    }
+
+    private fun textoInvitados(lista: List<Invitado>) = lista.joinToString("; ") { "${it.nombre} (${it.correo})" }
+
+    fun obtenerInvitados(): String = if (conInvitados) textoInvitados(invitados) else ""
+
+    fun validarFormulario(): Boolean {
+        val cantidad = asistentes.toIntOrNull() ?: 0
+        errorMotivo = if (motivo.isBlank()) "Por favor, ingrese la actividad de la reserva." else null
+        errorAsistentes = when {
+            cantidad < 1 -> "Ingrese la cantidad de asistentes."
+            capacidad in 1 until cantidad -> "La capacidad es de $capacidad personas."
+            else -> null
+        }
+        errorInvitado = if (conInvitados && invitados.isEmpty()) "Agregue al menos un invitado." else null
+        return errorMotivo == null && errorAsistentes == null && errorInvitado == null
+    }
+
+    fun cargarDatosIniciales(espacioParam: String, fechaParam: String, horaInicioParam: String, capacidadParam: Int = 0) {
         if (!inicializado) {
             espacio = espacioParam
             fecha = fechaParam.replace("-", "/")
             horaInicio = horaInicioParam
+            capacidad = capacidadParam
             horaFinSeleccionada = obtenerBloquesFinDisponibles().firstOrNull()?.horaFin ?: BLOQUES_HORARIOS_BASE.first().horaFin
             inicializado = true
         }
@@ -54,10 +132,6 @@ class SolicitarReservaViewModel : ViewModel() {
         errorMotivo = null
     }
 
-    fun mensajeErrorMotivo(mensaje: String) {
-        errorMotivo = mensaje
-    }
-
     fun alternarDropdownFin(abierto: Boolean) {
         dropdownFinAbierto = abierto
     }
@@ -70,10 +144,5 @@ class SolicitarReservaViewModel : ViewModel() {
     // Retorna el string con el formato "08:31 - 09:50" para guardar en la base de datos
     fun obtenerHorarioFinal(): String {
         return "$horaInicio - $horaFinSeleccionada"
-    }
-
-    // Valida que el formulario esté listo para enviarse
-    fun formularioEsValido(): Boolean {
-        return motivo.isNotBlank()
     }
 }

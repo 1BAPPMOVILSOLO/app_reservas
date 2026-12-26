@@ -2,10 +2,13 @@ package cl.duoc.reservaespacios.data.repository
 
 import cl.duoc.reservaespacios.data.remote.ApiService
 import cl.duoc.reservaespacios.data.remote.RetrofitCliente
+import cl.duoc.reservaespacios.data.remote.dto.HorarioRequest
+import cl.duoc.reservaespacios.data.remote.dto.HorarioRespuesta
 import cl.duoc.reservaespacios.data.remote.dto.toDto
 import cl.duoc.reservaespacios.data.remote.dto.toModel
 import cl.duoc.reservaespacios.data.room.ReservaDao
 import cl.duoc.reservaespacios.model.Reserva
+import cl.duoc.reservaespacios.utils.ClaseHorario
 import retrofit2.HttpException
 
 class ReservaRepository(
@@ -26,8 +29,13 @@ class ReservaRepository(
         return creada
     }
 
-    suspend fun actualizar(reserva: Reserva): Reserva {
-        val actualizada = api.actualizarReserva(reserva.id, reserva.toDto()).toModel()
+    suspend fun obtenerGuardadas(): List<Reserva> = dao.obtenerTodas()
+
+    suspend fun cargarHorario(correo: String, clases: List<ClaseHorario>): HorarioRespuesta =
+        api.cargarHorario(HorarioRequest(correo, clases))
+
+    suspend fun actualizar(reserva: Reserva, modificadoPor: String = ""): Reserva {
+        val actualizada = api.actualizarReserva(reserva.id, reserva.toDto().copy(modificadoPor = modificadoPor)).toModel()
         dao.actualizar(actualizada)
         return actualizada
     }

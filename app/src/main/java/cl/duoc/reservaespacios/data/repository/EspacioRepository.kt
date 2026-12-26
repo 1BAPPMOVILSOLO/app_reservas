@@ -24,6 +24,14 @@ class EspacioRepository(
         return espacios
     }
 
+    suspend fun obtenerGuardados(): List<Espacio> = dao.obtenerTodos()
+
+    suspend fun actualizar(espacio: Espacio): Espacio {
+        val actualizado = api.actualizarEspacio(espacio.nombre, espacio.toDto()).toModel()
+        dao.actualizar(actualizado)
+        return actualizado
+    }
+
     suspend fun agregar(espacio: Espacio): Espacio {
         val creado = api.crearEspacio(espacio.toDto()).toModel()
         dao.insertar(creado)

@@ -13,6 +13,9 @@ data class Espacio(
     val foto: String = ""
 )
 
+fun Espacio.listaEquipamiento(): List<String> =
+    equipamiento.split("·", ",").map { it.trim() }.filter { it.isNotEmpty() }
+
 val espaciosDePrueba = listOf(
     Espacio("Sala S41", 40, "Proyector · Pizarra", "Edificio Norte, piso 4"),
     Espacio("Estudio Sonido 1", 6, "Micrófonos · Consola", "Edificio Norte, piso 2"),

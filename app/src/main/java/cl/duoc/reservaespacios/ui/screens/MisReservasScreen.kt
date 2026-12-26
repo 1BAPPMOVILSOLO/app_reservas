@@ -44,6 +44,7 @@ import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.ui.componentes.CuadroFecha
 import cl.duoc.reservaespacios.ui.componentes.EstadoCarga
 import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
+import cl.duoc.reservaespacios.utils.puedeRegistrarIngreso
 import cl.duoc.reservaespacios.utils.sumarMins
 import cl.duoc.reservaespacios.utils.textoDia
 
@@ -58,7 +59,7 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
     val estadosPestana = when (pestanaActual) {
         0 -> listOf("Pendiente")
         1 -> listOf("Aprobada", "En uso")
-        else -> listOf("Rechazada", "Cancelada", "Finalizada")
+        else -> listOf("Rechazada", "Cancelada", "Finalizada", "No asistió")
     }
 
     val reservasFiltradas = reservasViewModel.misReservas.filter { it.estado in estadosPestana }
@@ -116,7 +117,7 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
 
                                 val colorFondo = when (reserva.estado) {
                                     "Aprobada" -> Color(0xFFD0E6C0)
-                                    "Rechazada" -> Color(0xFFF4C8BB)
+                                    "Rechazada", "No asistió" -> Color(0xFFF4C8BB)
                                     "Cancelada" -> Color(0xFF5F6368)
                                     "Finalizada" -> Color(0xFFD0E6C0)
                                     else -> Color(0xFFFFF1CC)
@@ -124,7 +125,7 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
 
                                 val colorTexto = when (reserva.estado) {
                                     "Aprobada" -> Color(0xFF31570E)
-                                    "Rechazada" -> Color(0xFF802F1A)
+                                    "Rechazada", "No asistió" -> Color(0xFF802F1A)
                                     "Cancelada" -> Color.White
                                     "Finalizada" -> Color(0xFF31570E)
                                     else -> Color(0xFF8A5A00)
@@ -186,6 +187,20 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
+                                                if (reserva.asistentes > 0) {
+                                                    Text(
+                                                        "${reserva.asistentes} asistentes",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                if (reserva.estado == "Finalizada" && reserva.horaSalida.isNotEmpty()) {
+                                                    Text(
+                                                        "Ingreso ${reserva.horaIngreso} · Salida ${reserva.horaSalida}",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
                                             }
                                         }
 
@@ -193,7 +208,7 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
 
                                         if (reserva.estado == "Aprobada" && esHoy) {
                                             Spacer(modifier = Modifier.height(12.dp))
-                                            Button(onClick = {
+                                            Button(enabled = puedeRegistrarIngreso(reserva.fecha, reserva.horario), onClick = {
                                                 reservasViewModel.registrarIngreso(reserva)
                                             }, modifier = Modifier.fillMaxWidth()) {
                                                 Text("REGISTRAR INGRESO")
@@ -221,7 +236,7 @@ fun MisReservasScreen(reservasViewModel: ReservasViewModel, modifier: Modifier =
                                                 if (reserva.estado == "Aprobada" && esHoy) {
                                                     val limite = sumarMins(reserva.horario.take(5), 10)
                                                     Text(
-                                                        "Disponible hasta las ${limite}",
+                                                        "Ingreso entre ${reserva.horario.take(5)} y $limite",
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )

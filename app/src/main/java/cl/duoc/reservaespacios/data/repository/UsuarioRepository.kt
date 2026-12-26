@@ -13,6 +13,8 @@ class UsuarioRepository(
     private val api: ApiService = RetrofitCliente.api
 ) {
 
+    suspend fun obtenerGuardados(): List<Usuario> = dao.obtenerTodos()
+
     suspend fun cargarUsuarios(): List<Usuario> {
         val usuarios = api.listarUsuarios().map { it.toModel() }
         dao.borrarTodos()

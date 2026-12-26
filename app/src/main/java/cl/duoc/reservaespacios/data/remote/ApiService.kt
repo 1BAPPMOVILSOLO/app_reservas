@@ -2,6 +2,8 @@ package cl.duoc.reservaespacios.data.remote
 
 import cl.duoc.reservaespacios.data.remote.dto.EspacioDto
 import cl.duoc.reservaespacios.data.remote.dto.FotoRequest
+import cl.duoc.reservaespacios.data.remote.dto.HorarioRequest
+import cl.duoc.reservaespacios.data.remote.dto.HorarioRespuesta
 import cl.duoc.reservaespacios.data.remote.dto.LoginRequest
 import cl.duoc.reservaespacios.data.remote.dto.ReservaDto
 import cl.duoc.reservaespacios.data.remote.dto.UsuarioDto
@@ -30,11 +32,17 @@ interface ApiService {
     @POST("espacios")
     suspend fun crearEspacio(@Body espacio: EspacioDto): EspacioDto
 
+    @PUT("espacios/{nombre}")
+    suspend fun actualizarEspacio(@Path("nombre") nombre: String, @Body espacio: EspacioDto): EspacioDto
+
     @GET("reservas")
     suspend fun listarReservas(): List<ReservaDto>
 
     @POST("reservas")
     suspend fun crearReserva(@Body reserva: ReservaDto): ReservaDto
+
+    @POST("reservas/horario")
+    suspend fun cargarHorario(@Body horario: HorarioRequest): HorarioRespuesta
 
     @PUT("reservas/{id}")
     suspend fun actualizarReserva(@Path("id") id: Int, @Body reserva: ReservaDto): ReservaDto

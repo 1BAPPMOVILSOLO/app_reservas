@@ -16,15 +16,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,12 +39,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cl.duoc.reservaespacios.model.Reserva
+import cl.duoc.reservaespacios.ui.componentes.SelectorEspacio
 import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
+import cl.duoc.reservaespacios.utils.fechaDesdeHoy
+import cl.duoc.reservaespacios.utils.fechaValida
+import cl.duoc.reservaespacios.utils.horaValida
+import cl.duoc.reservaespacios.utils.numeroFecha
 
 @Composable
 fun AdminSolicitudesScreen(reservasViewModel: ReservasViewModel, modifier: Modifier = Modifier) {
     val pendientes = reservasViewModel.reservas.filter { it.estado == "Pendiente" }
     val revisadas = reservasViewModel.reservas.count { it.estado == "Aprobada" || it.estado == "Rechazada" }
+
+    val hoy = numeroFecha(fechaDesdeHoy(0))
+    val aprobadas = reservasViewModel.reservas
+        .filter { it.estado == "Aprobada" && numeroFecha(it.fecha) >= hoy }
+        .sortedBy { numeroFecha(it.fecha) }
+    var reservaAModificar by remember { mutableStateOf<Reserva?>(null) }
 
     Column(modifier.fillMaxSize()) {
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
@@ -88,12 +106,106 @@ fun AdminSolicitudesScreen(reservasViewModel: ReservasViewModel, modifier: Modif
                     modifier = Modifier.animateItem()
                 )
             }
+
+            item {
+                Text(
+                    "Próximas aprobadas",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
+            items(aprobadas, key = { it.id }) { reserva ->
+                TarjetaAprobada(reserva, onModificar = { reservaAModificar = reserva })
+            }
+        }
+    }
+
+    reservaAModificar?.let { reserva ->
+        DialogoModificar(
+            reserva = reserva,
+            espacios = reservasViewModel.espacios.filter { it.estado == "Disponible" }.map { it.nombre },
+            onGuardar = { espacio, fecha, horario ->
+                reservasViewModel.modificarReserva(reserva, espacio, fecha, horario)
+                reservaAModificar = null
+            },
+            onCancelar = { reservaAModificar = null }
+        )
+    }
+}
+
+@Composable
+private fun TarjetaAprobada(reserva: Reserva, onModificar: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(reserva.espacio, style = MaterialTheme.typography.titleMedium)
+            Text("${reserva.fecha} · ${reserva.horario}", style = MaterialTheme.typography.bodySmall)
+            Text(
+                reserva.motivo,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (reserva.historial.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    reserva.historial,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(onClick = onModificar) { Text("MODIFICAR") }
         }
     }
 }
 
 @Composable
-private fun CuadroNumero(numero: Int, texto: String, modifier: Modifier = Modifier) {
+private fun DialogoModificar(
+    reserva: Reserva,
+    espacios: List<String>,
+    onGuardar: (espacio: String, fecha: String, horario: String) -> Unit,
+    onCancelar: () -> Unit
+) {
+    var espacio by remember { mutableStateOf(reserva.espacio) }
+    var fecha by remember { mutableStateOf(reserva.fecha) }
+    var inicio by remember { mutableStateOf(reserva.horario.take(5)) }
+    var termino by remember { mutableStateOf(reserva.horario.takeLast(5)) }
+
+    val valido = fechaValida(fecha) && numeroFecha(fecha) >= numeroFecha(fechaDesdeHoy(0)) &&
+            horaValida(inicio) && horaValida(termino) && inicio < termino
+
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        title = { Text("Modificar reserva") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SelectorEspacio(seleccionado = espacio, opciones = espacios, onSeleccionar = { espacio = it })
+                OutlinedTextField(fecha, { fecha = it }, label = { Text("Fecha (dd/MM/yyyy)") }, singleLine = true)
+                OutlinedTextField(inicio, { inicio = it }, label = { Text("Inicio (HH:mm)") }, singleLine = true)
+                OutlinedTextField(termino, { termino = it }, label = { Text("Término (HH:mm)") }, singleLine = true)
+                if (!valido) {
+                    Text(
+                        "Revisa la fecha y las horas",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onGuardar(espacio, fecha, "$inicio - $termino") }, enabled = valido) { Text("Guardar") }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar) { Text("Cancelar") }
+        }
+    )
+}
+
+@Composable
+fun CuadroNumero(numero: Int, texto: String, modifier: Modifier = Modifier) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -174,6 +286,12 @@ private fun TarjetaSolicitud(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            if (reserva.asistentes > 0) {
+                Text("${reserva.asistentes} asistentes", style = MaterialTheme.typography.bodySmall)
+            }
+            if (reserva.invitados.isNotEmpty()) {
+                Text("Invitados: ${reserva.invitados}", style = MaterialTheme.typography.bodySmall)
+            }
 
             if(tope){
                 Spacer(modifier = Modifier.height(8.dp))

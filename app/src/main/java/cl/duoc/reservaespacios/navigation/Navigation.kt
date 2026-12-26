@@ -11,6 +11,7 @@ import cl.duoc.reservaespacios.ui.screens.SolicitarReservaScreen
 import cl.duoc.reservaespacios.ui.screens.CalendarioEspacioScreen
 import cl.duoc.reservaespacios.ui.screens.AdminNuevoEspacioScreen
 import cl.duoc.reservaespacios.ui.screens.CargarHorarioScreen
+import cl.duoc.reservaespacios.ui.screens.ReportesScreen
 import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
 
 @Composable
@@ -35,9 +36,10 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
                 espacioParam = espacioSeleccionado,
                 fechaParam = fechaSeleccionada,
                 horaInicioParam = horaSeleccionada,
+                capacidadParam = reservasViewModel.espacios.find { it.nombre == espacioSeleccionado }?.capacidad ?: 0,
                 onVolver = { navController.popBackStack() },
-                onGuardarReserva = { espacio, fecha, horario, motivo ->
-                    reservasViewModel.agregarReserva(espacio, fecha, horario, motivo) {
+                onGuardarReserva = { espacio, fecha, horario, motivo, asistentes, invitados ->
+                    reservasViewModel.agregarReserva(espacio, fecha, horario, motivo, asistentes, invitados) {
                         reservasViewModel.pestanaActual = "Calendario"
                         navController.popBackStack("principal", inclusive = false)
                     }
@@ -59,7 +61,16 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
             )
         }
         composable("cargarHorario") {
-            CargarHorarioScreen ( onVolver = { navController.popBackStack() } )
+            CargarHorarioScreen(
+                reservasViewModel = reservasViewModel,
+                onVolver = { navController.popBackStack() }
+            )
+        }
+        composable("reportes") {
+            ReportesScreen(
+                reservasViewModel = reservasViewModel,
+                onVolver = { navController.popBackStack() }
+            )
         }
     }
 }

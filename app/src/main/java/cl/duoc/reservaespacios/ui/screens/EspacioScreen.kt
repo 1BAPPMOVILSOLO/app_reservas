@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import cl.duoc.reservaespacios.model.Espacio
+import cl.duoc.reservaespacios.model.listaEquipamiento
 import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
 
 @Composable
@@ -55,6 +57,8 @@ fun EspacioScreen(
         onVerCalendario = { espacioNombre ->
             navController.navigate("calendarioEspacio/$espacioNombre")
         },
+        esAdmin = reservasViewModel.esAdmin,
+        onCambiarMantencion = { reservasViewModel.cambiarMantencion(it) },
         modifier = modifier
     )
 }
@@ -63,6 +67,8 @@ fun EspacioScreen(
 fun EspacioScreenContent(
     espacios: List<Espacio>,
     onVerCalendario: (String) -> Unit,
+    esAdmin: Boolean = false,
+    onCambiarMantencion: (Espacio) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var buscarEspacio by remember { mutableStateOf("") }
@@ -71,6 +77,9 @@ fun EspacioScreenContent(
     // Opciones de capacidad rápida para filtrar
     val opcionesCapacidad = listOf(0, 10, 20, 30, 40)
 
+    var equipamientoFilter by remember { mutableStateOf("") }
+    val opcionesEquipamiento = espacios.flatMap { it.listaEquipamiento() }.distinct().sorted()
+
     val espaciosFiltrados = espacios.filter { espacio ->
         val coincideTexto = espacio.nombre.contains(buscarEspacio, ignoreCase = true) ||
                 espacio.equipamiento.contains(buscarEspacio, ignoreCase = true) ||
@@ -78,7 +87,9 @@ fun EspacioScreenContent(
 
         val coincideCapacidad = espacio.capacidad >= capacidadMinimaFilter
 
-        coincideTexto && coincideCapacidad
+        val coincideEquipamiento = equipamientoFilter.isEmpty() || equipamientoFilter in espacio.listaEquipamiento()
+
+        coincideTexto && coincideCapacidad && coincideEquipamiento
     }
 
     Column(
@@ -128,6 +139,30 @@ fun EspacioScreenContent(
                     label = {
                         Text(if (cap == 0) "Todas" else "≥ $cap pers.")
                     }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Filtro por equipamiento
+        Text(
+            text = "Equipamiento:",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(opcionesEquipamiento) { equipo ->
+                FilterChip(
+                    selected = equipamientoFilter == equipo,
+                    onClick = { equipamientoFilter = if (equipamientoFilter == equipo) "" else equipo },
+                    label = { Text(equipo) }
                 )
             }
         }
@@ -199,6 +234,18 @@ fun EspacioScreenContent(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (espacio.estado != "Disponible") {
+                                Text(
+                                    text = espacio.estado,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            if (esAdmin) {
+                                TextButton(onClick = { onCambiarMantencion(espacio) }) {
+                                    Text(if (espacio.estado == "Disponible") "Poner en mantención" else "Habilitar")
+                                }
+                            }
                         }
 
                         Icon(

@@ -1,17 +1,11 @@
 package cl.duoc.reservaespacios.ui.viewmodel
 
-import android.R
 import android.app.Application
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
 import android.graphics.Bitmap
-import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.app.NotificationCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.reservaespacios.data.repository.EspacioRepository
@@ -22,10 +16,14 @@ import cl.duoc.reservaespacios.data.room.AppDatabase
 import cl.duoc.reservaespacios.model.Espacio
 import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.model.Usuario
+import cl.duoc.reservaespacios.utils.BLOQUES_HORARIOS_BASE
+import cl.duoc.reservaespacios.utils.ClaseHorario
+import cl.duoc.reservaespacios.utils.Recordatorios
 import cl.duoc.reservaespacios.utils.aMensaje
 import cl.duoc.reservaespacios.utils.fechaDesdeHoy
 import cl.duoc.reservaespacios.utils.horaActual
 import cl.duoc.reservaespacios.utils.horariosSeCruzan
+import cl.duoc.reservaespacios.utils.mostrarNotificacion
 import cl.duoc.reservaespacios.utils.numeroFecha
 import cl.duoc.reservaespacios.utils.numeroHora
 import kotlinx.coroutines.CancellationException
@@ -40,7 +38,8 @@ class ReservasViewModel @JvmOverloads constructor(
     private val reservaRepository: ReservaRepository = ReservaRepository(AppDatabase.getInstance(application).reservaDao()),
     private val espacioRepository: EspacioRepository = EspacioRepository(AppDatabase.getInstance(application).espacioDao(), application.filesDir),
     private val usuarioRepository: UsuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao()),
-    private val sesionRepository: SesionRepository = SesionRepository(application)
+    private val sesionRepository: SesionRepository = SesionRepository(application),
+    private val recordatorios: Recordatorios = Recordatorios(application)
 ) : AndroidViewModel(application) {
 
     val reservas = mutableStateListOf<Reserva>()
@@ -93,7 +92,14 @@ class ReservasViewModel @JvmOverloads constructor(
     val espaciosDisponiblesHoy : List<Espacio> get() {
         val hoy = fechaDesdeHoy(0)
         val ocupados = reservas.filter{ it.fecha == hoy && it.estado in listOf("Aprobada", "En uso")}.map { it.espacio }
-        return espacios.filter {it.estado == "Disponible" && it.nombre !in ocupados}
+        val clases = reservas.filter { it.fecha == hoy && it.estado == "Clase" }
+        return espacios.filter { espacio ->
+            val clasesDelEspacio = clases.filter { it.espacio == espacio.nombre }
+            val quedaBloque = BLOQUES_HORARIOS_BASE.any { bloque ->
+                clasesDelEspacio.none { horariosSeCruzan(it.horario, "${bloque.horaInicio} - ${bloque.horaFin}") }
+            }
+            espacio.estado == "Disponible" && espacio.nombre !in ocupados && quedaBloque
+        }
     }
 
     val misReservas : List<Reserva> get() = reservas.filter { it.correoUsuario.equals(correoUsuario, ignoreCase = true) }
@@ -122,6 +128,7 @@ class ReservasViewModel @JvmOverloads constructor(
     }
 
     fun cerrarSesion() {
+        recordatorios.cancelar(misReservas)
         correoUsuario = ""
         pestanaActual = "Inicio"
         sesionRepository.cerrar()
@@ -166,13 +173,50 @@ class ReservasViewModel @JvmOverloads constructor(
                 usuarios.clear()
                 usuarios.addAll(nuevosUsuarios)
                 avisarReservasRespondidas(nuevasReservas)
+                recordatorios.programar(misReservas)
                 _cargaUiState.value = CargaUiState.Listo
             } catch (e: CancellationException) {
                 throw e
             } catch (_: IOException){
-                _cargaUiState.value = CargaUiState.SinConexion
+                mostrarGuardados()
             } catch (e: Exception){
                 _cargaUiState.value = CargaUiState.Error(e.aMensaje())
+            }
+        }
+    }
+
+    private suspend fun mostrarGuardados() {
+        val reservasGuardadas = reservaRepository.obtenerGuardadas()
+        val usuariosGuardados = usuarioRepository.obtenerGuardados()
+        if (reservasGuardadas.isEmpty() || usuariosGuardados.isEmpty()) {
+            _cargaUiState.value = CargaUiState.SinConexion
+            return
+        }
+        val espaciosGuardados = espacioRepository.obtenerGuardados()
+        reservas.clear()
+        reservas.addAll(reservasGuardadas)
+        espacios.clear()
+        espacios.addAll(espaciosGuardados)
+        usuarios.clear()
+        usuarios.addAll(usuariosGuardados)
+        mensaje = "Sin conexión: se muestran los datos guardados"
+        _cargaUiState.value = CargaUiState.Listo
+    }
+
+    fun refrescarReservas() {
+        if (correoUsuario.isEmpty() || _cargaUiState.value != CargaUiState.Listo) return
+        viewModelScope.launch {
+            try {
+                val nuevas = reservaRepository.cargarReservas()
+                if (nuevas != reservas.toList()) {
+                    reservas.clear()
+                    reservas.addAll(nuevas)
+                    avisarReservasRespondidas(nuevas)
+                    recordatorios.programar(misReservas)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
@@ -200,9 +244,10 @@ class ReservasViewModel @JvmOverloads constructor(
     private fun actualizar(reservaCambiada: Reserva, alGuardar: () -> Unit = {}) {
         viewModelScope.launch {
             try {
-                val guardada = reservaRepository.actualizar(reservaCambiada)
+                val guardada = reservaRepository.actualizar(reservaCambiada, correoUsuario)
                 val index = reservas.indexOfFirst { it.id == guardada.id }
                 if (index != -1) reservas[index] = guardada
+                recordatorios.programar(misReservas)
                 alGuardar()
             } catch (e: CancellationException) {
                 throw e
@@ -229,34 +274,8 @@ class ReservasViewModel @JvmOverloads constructor(
 
     // Notificaciones del sistema sobre si fue aprobado o no una reserva
 
-    private fun mostrarNotificacionSistema(titulo: String, mensaje: String) {
-        val context = getApplication<Application>()
-        val channelId = "reservas_channel_id"
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "Notificaciones de Reservas",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = "Canal para notificaciones de aprobación y rechazo de reservas"
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
-
-        val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_dialog_info)
-            .setContentTitle(titulo)
-            .setContentText(mensaje)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-
-        try {
-            notificationManager.notify(System.currentTimeMillis().toInt(), builder.build())
-        } catch (_: SecurityException) {
-        }
-    }
+    private fun mostrarNotificacionSistema(titulo: String, mensaje: String) =
+        mostrarNotificacion(getApplication<Application>(), titulo, mensaje)
 
     fun cancelar(reserva: Reserva) = actualizar(reserva.copy(estado = "Cancelada"))
 
@@ -279,13 +298,57 @@ class ReservasViewModel @JvmOverloads constructor(
         horaIngreso = horaActual())
     )
 
-    fun registrarSalida(reserva : Reserva) = actualizar(reserva.copy(estado = "Finalizada"))
+    fun registrarSalida(reserva : Reserva) = actualizar(reserva.copy(estado = "Finalizada",
+        horaSalida = horaActual())
+    )
+
+    fun modificarReserva(reserva: Reserva, espacio: String, fecha: String, horario: String) {
+        val cambiada = reserva.copy(espacio = espacio, fecha = fecha, horario = horario)
+        if (hayTope(cambiada)) {
+            mensaje = "Ese horario ya está ocupado en $espacio"
+            return
+        }
+        actualizar(cambiada) { mensaje = "Reserva modificada" }
+    }
+
+    fun cargarHorario(clases: List<ClaseHorario>, alTerminar: (cargado: Boolean, detalle: String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val respuesta = reservaRepository.cargarHorario(correoUsuario, clases)
+                val omitidos = if (respuesta.omitidos > 0) ", ${respuesta.omitidos} omitidos por tope" else ""
+                alTerminar(true, "${respuesta.bloqueados} bloques ocupados por clases$omitidos")
+                cargarDatos()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                alTerminar(false, e.aMensaje())
+            }
+        }
+    }
+
+    fun cambiarMantencion(espacio: Espacio) {
+        val estado = if (espacio.estado == "Disponible") "En mantención" else "Disponible"
+        viewModelScope.launch {
+            try {
+                val guardado = espacioRepository.actualizar(espacio.copy(estado = estado))
+                val index = espacios.indexOfFirst { it.nombre == guardado.nombre }
+                if (index != -1) espacios[index] = guardado
+                mensaje = "${guardado.nombre}: ${guardado.estado.lowercase()}"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mensaje = e.aMensaje()
+            }
+        }
+    }
 
     fun agregarReserva(
         espacio: String,
         fecha: String,
         horario: String,
         motivo: String,
+        asistentes: Int = 0,
+        invitados: String = "",
         alGuardar: () -> Unit = {}
     ) {
         val nueva = Reserva(
@@ -294,7 +357,9 @@ class ReservasViewModel @JvmOverloads constructor(
             horario = horario,
             motivo = motivo,
             estado = "Pendiente",
-            correoUsuario = correoUsuario
+            correoUsuario = correoUsuario,
+            asistentes = asistentes,
+            invitados = invitados
         )
         viewModelScope.launch {
             try {
@@ -325,7 +390,7 @@ class ReservasViewModel @JvmOverloads constructor(
         it.id != reserva.id && it.espacio == reserva.espacio &&
                 it.fecha == reserva.fecha &&
                 horariosSeCruzan(it.horario, reserva.horario) &&
-                it.estado in listOf("Aprobada", "En uso")
+                it.estado in listOf("Aprobada", "En uso", "Clase")
     }
 
     fun existeEspacio(nombre: String): Boolean =
