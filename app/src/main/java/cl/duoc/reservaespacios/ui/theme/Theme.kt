@@ -19,7 +19,11 @@ private val DarkColorScheme = darkColorScheme(
     background = FondoOscuro,
     onBackground = TextoOscuro,
     surface = NegroDuoc,
-    onSurface = TextoOscuro
+    onSurface = TextoOscuro,
+    onSurfaceVariant = GrisTextoOscuro,
+    outlineVariant = BordeOscuro,
+    secondaryContainer = AmarilloSuaveOscuro,
+    onSecondaryContainer = TextoAmarilloOscuro
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -30,7 +34,11 @@ private val LightColorScheme = lightColorScheme(
     background = FondoClaro,
     onBackground = NegroDuoc,
     surface = TarjetaClara,
-    onSurface = NegroDuoc
+    onSurface = NegroDuoc,
+    onSurfaceVariant = GrisTexto,
+    outlineVariant = BordeClaro,
+    secondaryContainer = AmarilloSuave,
+    onSecondaryContainer = NegroDuoc
 )
 
 @Composable

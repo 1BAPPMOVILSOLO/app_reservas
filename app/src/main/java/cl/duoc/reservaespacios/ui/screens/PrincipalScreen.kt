@@ -143,7 +143,12 @@ fun PrincipalScreen(reservasViewModel: ReservasViewModel, navController: NavCont
                 )
             }
 
-            "Espacios" -> EspacioScreen(navController, reservasViewModel, modifier)
+            "Espacios" -> EspacioScreen(
+                navController,
+                reservasViewModel,
+                if (reservasViewModel.esAdmin) modifier.consumeWindowInsets(innerPadding)
+                else Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+            )
 
         }
     }

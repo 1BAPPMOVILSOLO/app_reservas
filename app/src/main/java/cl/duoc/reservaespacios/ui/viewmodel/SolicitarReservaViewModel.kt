@@ -55,7 +55,12 @@ class SolicitarReservaViewModel : ViewModel() {
 
     fun cambiarAsistentes(texto: String) {
         asistentes = texto.filter { it.isDigit() }.take(3)
-        errorAsistentes = null
+        errorAsistentes = errorCapacidad()
+    }
+
+    private fun errorCapacidad(): String? {
+        val cantidad = asistentes.toIntOrNull() ?: 0
+        return if (capacidad in 1 until cantidad) "Supera la capacidad de la sala ($capacidad)" else null
     }
 
     fun cambiarConInvitados(activo: Boolean) {
@@ -101,11 +106,7 @@ class SolicitarReservaViewModel : ViewModel() {
     fun validarFormulario(): Boolean {
         val cantidad = asistentes.toIntOrNull() ?: 0
         errorMotivo = if (motivo.isBlank()) "Por favor, ingrese la actividad de la reserva." else null
-        errorAsistentes = when {
-            cantidad < 1 -> "Ingrese la cantidad de asistentes."
-            capacidad in 1 until cantidad -> "La capacidad es de $capacidad personas."
-            else -> null
-        }
+        errorAsistentes = if (cantidad < 1) "Ingrese la cantidad de asistentes." else errorCapacidad()
         errorInvitado = if (conInvitados && invitados.isEmpty()) "Agregue al menos un invitado." else null
         return errorMotivo == null && errorAsistentes == null && errorInvitado == null
     }

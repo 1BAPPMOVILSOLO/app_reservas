@@ -76,9 +76,9 @@ class SolicitarReservaViewModelTest {
     fun sobreCapacidad() {
         viewModel.cambiarMotivo("Tutoría")
         viewModel.cambiarAsistentes("26")
+        assertEquals("Supera la capacidad de la sala (25)", viewModel.errorAsistentes)
 
         assertFalse(viewModel.validarFormulario())
-        assertEquals("La capacidad es de 25 personas.", viewModel.errorAsistentes)
     }
 
     @Test

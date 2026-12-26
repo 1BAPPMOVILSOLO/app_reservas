@@ -84,4 +84,11 @@ class FechasTest {
         assertEquals(5, BLOQUES_HORARIOS_BASE.size)
         assertEquals(BloqueHorario("08:31", "09:50"), BLOQUES_HORARIOS_BASE.first())
     }
+
+    @Test
+    @DisplayName("FECHA LARGA: COMO EN EL MOCKUP")
+    fun fechaLarga_ok() {
+        assertEquals("Martes, 20 de octubre", fechaLarga("20/10/2026"))
+        assertEquals("sin fecha", fechaLarga("sin fecha"))
+    }
 }

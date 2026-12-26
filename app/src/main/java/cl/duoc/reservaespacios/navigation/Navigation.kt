@@ -36,7 +36,7 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
                 espacioParam = espacioSeleccionado,
                 fechaParam = fechaSeleccionada,
                 horaInicioParam = horaSeleccionada,
-                capacidadParam = reservasViewModel.espacios.find { it.nombre == espacioSeleccionado }?.capacidad ?: 0,
+                detalleEspacio = reservasViewModel.espacios.find { it.nombre == espacioSeleccionado },
                 onVolver = { navController.popBackStack() },
                 onGuardarReserva = { espacio, fecha, horario, motivo, asistentes, invitados ->
                     reservasViewModel.agregarReserva(espacio, fecha, horario, motivo, asistentes, invitados) {

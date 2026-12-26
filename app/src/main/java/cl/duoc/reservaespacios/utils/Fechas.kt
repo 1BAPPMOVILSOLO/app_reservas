@@ -91,6 +91,12 @@ fun milisDe(fecha: String, hora: String): Long? = try {
     null
 }
 
+fun fechaLarga(fecha: String): String {
+    val milis = milisDe(fecha, "12:00") ?: return fecha
+    return SimpleDateFormat("EEEE, d 'de' MMMM", Locale.forLanguageTag("es-CL"))
+        .format(milis).replaceFirstChar { it.uppercase() }
+}
+
 fun horaValida(hora: String): Boolean = Regex("([01]\\d|2[0-3]):[0-5]\\d").matches(hora)
 
 fun fechaValida(fecha: String): Boolean =
