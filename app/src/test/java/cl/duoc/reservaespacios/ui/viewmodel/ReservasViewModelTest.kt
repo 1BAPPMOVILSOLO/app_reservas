@@ -1,6 +1,7 @@
 package cl.duoc.reservaespacios.ui.viewmodel
 
 import android.app.Application
+import cl.duoc.reservaespacios.data.remote.dto.HorarioRespuesta
 import cl.duoc.reservaespacios.data.repository.EspacioRepository
 import cl.duoc.reservaespacios.data.repository.ReservaRepository
 import cl.duoc.reservaespacios.data.repository.SesionRepository
@@ -69,7 +70,11 @@ class ReservasViewModelTest {
         coEvery { reservaRepository.cargarReservas() } returns reservas
         coEvery { espacioRepository.cargarEspacios() } returns espacios
         coEvery { usuarioRepository.cargarUsuarios() } returns usuarios
-        coEvery { reservaRepository.actualizar(any()) } answers { firstArg() }
+        coEvery { reservaRepository.actualizar(any(), any()) } answers { firstArg() }
+
+        coEvery { reservaRepository.obtenerGuardadas() } returns emptyList()
+        coEvery { espacioRepository.obtenerGuardados() } returns emptyList()
+        coEvery { usuarioRepository.obtenerGuardados() } returns emptyList()
 
         every { sesionRepository.obtenerCorreo() } returns NANCY
         every { sesionRepository.obtenerModoOscuro() } returns false
@@ -100,6 +105,63 @@ class ReservasViewModelTest {
 
         assertEquals(CargaUiState.SinConexion, vm.cargaUiState.value)
         assertTrue(vm.reservas.isEmpty())
+    }
+
+    @Test
+    @DisplayName("CARGAR DATOS: SIN CONEXIÓN MUESTRA LO GUARDADO EN ROOM")
+    fun cargarDatos_guardados() {
+        coEvery { reservaRepository.cargarReservas() } throws IOException()
+        coEvery { reservaRepository.obtenerGuardadas() } returns reservas
+        coEvery { espacioRepository.obtenerGuardados() } returns espacios
+        coEvery { usuarioRepository.obtenerGuardados() } returns usuarios
+
+        val vm = crearViewModel()
+
+        assertEquals(CargaUiState.Listo, vm.cargaUiState.value)
+        assertEquals(5, vm.reservas.size)
+        assertEquals("Sin conexión: se muestran los datos guardados", vm.mensaje)
+    }
+
+    @Test
+    @DisplayName("REFRESCAR: TRAE LOS CAMBIOS DEL BACKEND")
+    fun refrescar() {
+        coEvery { reservaRepository.cargarReservas() } returns reservas.take(2)
+
+        viewModel.refrescarReservas()
+
+        assertEquals(2, viewModel.reservas.size)
+    }
+
+    @Test
+    @DisplayName("MODIFICAR: SI HAY TOPE NO LLAMA AL BACKEND, SI NO GUARDA EL CAMBIO")
+    fun modificar() {
+        viewModel.modificarReserva(reservas[0], "Sala S81", MANANA, "10:01 - 11:20")
+        coVerify(exactly = 0) { reservaRepository.actualizar(any(), any()) }
+
+        viewModel.modificarReserva(reservas[0], "Sala S81", MANANA, "13:01 - 14:20")
+        assertEquals("13:01 - 14:20", viewModel.reservas.first { it.id == 1 }.horario)
+        coVerify { reservaRepository.actualizar(any(), NANCY) }
+    }
+
+    @Test
+    @DisplayName("CARGAR HORARIO: AVISA CUÁNTOS BLOQUES QUEDARON")
+    fun cargarHorario() {
+        coEvery { reservaRepository.cargarHorario(any(), any()) } returns HorarioRespuesta(1, 16, 2)
+        var detalle = ""
+
+        viewModel.cargarHorario(emptyList()) { _, texto -> detalle = texto }
+
+        assertEquals("16 bloques ocupados por clases, 2 omitidos por tope", detalle)
+    }
+
+    @Test
+    @DisplayName("MANTENCIÓN: CAMBIA EL ESTADO DEL ESPACIO")
+    fun mantencion() {
+        coEvery { espacioRepository.actualizar(any()) } answers { firstArg() }
+
+        viewModel.cambiarMantencion(espacios[0])
+
+        assertEquals("En mantención", viewModel.espacios.first().estado)
     }
 
     @Test
@@ -279,13 +341,13 @@ class ReservasViewModelTest {
     fun aprobar_conTope() {
         viewModel.aprobar(Reserva(9, "Sala S81", MANANA, "10:01 - 11:20", "Otra", "Pendiente", JAVIER))
 
-        coVerify(exactly = 0) { reservaRepository.actualizar(any()) }
+        coVerify(exactly = 0) { reservaRepository.actualizar(any(), any()) }
     }
 
     @Test
     @DisplayName("APROBAR: SI EL BACKEND RESPONDE 409 MUESTRA EL MENSAJE Y NO CAMBIA NADA")
     fun aprobar_409() {
-        coEvery { reservaRepository.actualizar(any()) } throws errorHttp(409, """{"ERROR":"ESE HORARIO YA ESTÁ OCUPADO EN Anfiteatro"}""")
+        coEvery { reservaRepository.actualizar(any(), any()) } throws errorHttp(409, """{"ERROR":"ESE HORARIO YA ESTÁ OCUPADO EN Anfiteatro"}""")
 
         viewModel.aprobar(reservas[2])
 

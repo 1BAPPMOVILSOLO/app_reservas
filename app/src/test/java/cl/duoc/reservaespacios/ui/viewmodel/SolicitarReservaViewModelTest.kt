@@ -16,7 +16,7 @@ class SolicitarReservaViewModelTest {
     @BeforeEach
     fun setUp() {
         viewModel = SolicitarReservaViewModel()
-        viewModel.cargarDatosIniciales("Sala S81", "24-12-2099", "10:01")
+        viewModel.cargarDatosIniciales("Sala S81", "24-12-2099", "10:01", 25)
     }
 
     @Test
@@ -58,15 +58,42 @@ class SolicitarReservaViewModelTest {
     }
 
     @Test
-    @DisplayName("MOTIVO: OBLIGATORIO, Y AL ESCRIBIR SE BORRA EL ERROR")
-    fun motivo() {
-        assertFalse(viewModel.formularioEsValido())
-
-        viewModel.mensajeErrorMotivo("El motivo es obligatorio")
-        assertEquals("El motivo es obligatorio", viewModel.errorMotivo)
+    @DisplayName("MOTIVO Y ASISTENTES: OBLIGATORIOS, Y AL ESCRIBIR SE BORRA EL ERROR")
+    fun obligatorios() {
+        assertFalse(viewModel.validarFormulario())
+        assertEquals("Ingrese la cantidad de asistentes.", viewModel.errorAsistentes)
 
         viewModel.cambiarMotivo("Tutoría")
+        viewModel.cambiarAsistentes("25")
+
         assertNull(viewModel.errorMotivo)
-        assertTrue(viewModel.formularioEsValido())
+        assertNull(viewModel.errorAsistentes)
+        assertTrue(viewModel.validarFormulario())
+    }
+
+    @Test
+    @DisplayName("ASISTENTES: NO PUEDEN SER MÁS QUE LA CAPACIDAD")
+    fun sobreCapacidad() {
+        viewModel.cambiarMotivo("Tutoría")
+        viewModel.cambiarAsistentes("26")
+
+        assertFalse(viewModel.validarFormulario())
+        assertEquals("La capacidad es de 25 personas.", viewModel.errorAsistentes)
+    }
+
+    @Test
+    @DisplayName("INVITADOS: PIDE NOMBRE Y CORREO, Y SOLO SE MANDAN SI ESTÁ MARCADO")
+    fun invitados() {
+        viewModel.cambiarConInvitados(true)
+        viewModel.cambiarNombreInvitado("Ana Soto")
+        viewModel.agregarInvitado()
+        assertEquals("Ingrese un correo válido.", viewModel.errorInvitado)
+
+        viewModel.cambiarCorreoInvitado("ana@correo.cl")
+        viewModel.agregarInvitado()
+        assertEquals("Ana Soto (ana@correo.cl)", viewModel.obtenerInvitados())
+
+        viewModel.cambiarConInvitados(false)
+        assertEquals("", viewModel.obtenerInvitados())
     }
 }

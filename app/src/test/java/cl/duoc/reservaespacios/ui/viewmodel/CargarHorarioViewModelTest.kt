@@ -45,24 +45,29 @@ class CargarHorarioViewModelTest {
     }
 
     @Test
-    @DisplayName("CONFIRMAR: LA ÚLTIMA CARGA QUEDA PROCESANDO CON EL NOMBRE DEL ARCHIVO")
+    @DisplayName("CONFIRMAR: CON UN CSV BUENO DEVUELVE LAS CLASES Y QUEDA PROCESANDO")
     fun confirmar() {
         viewModel.archivoSeleccionadoDesdeDispositivo(archivo, "horario_2027.csv")
 
-        viewModel.confirmarCarga()
+        val clases = viewModel.confirmarCarga("Sala S81;Lunes;08:31;09:50;DSY1105;01/03/2027;30/06/2027".toByteArray())
 
-        assertEquals(ArchivoCargado("horario_2027.csv", "Calculando...", "Hoy", "Procesando"), viewModel.ultimaCarga)
+        assertEquals(1, clases?.size)
+        assertEquals("Procesando", viewModel.ultimaCarga?.estado)
         assertFalse(viewModel.mostrarDialogoConfirmacion)
-        assertNull(viewModel.uriArchivoPendiente)
+
+        viewModel.terminarCarga(true, "17 bloques")
+        assertEquals("Listo", viewModel.ultimaCarga?.estado)
     }
 
     @Test
-    @DisplayName("CONFIRMAR: SIN NOMBRE USA UNO POR DEFECTO")
-    fun confirmar_sinNombre() {
-        viewModel.archivoSeleccionadoDesdeDispositivo(archivo, "")
+    @DisplayName("CONFIRMAR: CON UN EXCEL O UNA LÍNEA MALA QUEDA EN ERROR")
+    fun confirmar_malo() {
+        viewModel.archivoSeleccionadoDesdeDispositivo(archivo, "horario.xlsx")
+        assertNull(viewModel.confirmarCarga("x".toByteArray()))
+        assertEquals("Error", viewModel.ultimaCarga?.estado)
 
-        viewModel.confirmarCarga()
-
-        assertEquals("archivo_nuevo.csv", viewModel.ultimaCarga?.nombre)
+        viewModel.archivoSeleccionadoDesdeDispositivo(archivo, "horario.csv")
+        assertNull(viewModel.confirmarCarga("Sala S81;Lunes".toByteArray()))
+        assertEquals("Línea 1: tiene que tener 7 columnas", viewModel.ultimaCarga?.detalle)
     }
 }
